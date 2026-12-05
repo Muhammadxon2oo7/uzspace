@@ -211,6 +211,17 @@ python scripts/check_outputs.py outputs --pack ../uzspace_ch1_sardoba_flood_pack
 python server.py --pack ../uzspace_ch1_sardoba_flood_pack      # → http://127.0.0.1:8000
 ```
 
+Unit tests (synthetic scenes, no data pack):
+
+```bash
+pip install -r requirements-dev.txt && python -m pytest -q      # 23 tests, < 2 s
+```
+
+They pin the behaviour that matters: new water is detected and VH sets confidence, wet soil and
+already-dark surfaces are not flood, reservoir drawdown never counts, small patches are removed, the
+five sample-check categories are exact, and the settlement-access graph handles boundary exits,
+1 m snapping, short crossings and unreachable roads.
+
 `--skip-sensitivity` gives a faster re-run and reuses the saved sensitivity tables.
 `check_outputs.py` runs 41 checks: template order, 36 rows, category sums, totals consistent across
 files, CRS, priority schema and spacing, and forbidden wording. It exits non-zero on any failure.
@@ -282,6 +293,7 @@ server.py         dashboard + live API (Python standard library)
 scripts/check_outputs.py   submission checker
 scripts/fetch_osm_snapshot.py   OSM roads as of a given date (run once, online)
 scripts/fetch_osm_places.py     OSM settlement points (run once, online)
+tests/          unit tests on synthetic scenes (pytest)
 ```
 
 ---
