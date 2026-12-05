@@ -1,0 +1,28 @@
+[Unit]
+Description=Hydrolitics flood dashboard and live API
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=hydrolitics
+Group=hydrolitics
+WorkingDirectory=/opt/hydrolitics/app
+ExecStart=/opt/hydrolitics/app/.venv/bin/python server.py --pack /opt/hydrolitics/data/uzspace_ch1_sardoba_flood_pack --host 127.0.0.1 --port 8000
+Restart=always
+RestartSec=3
+Environment=PYTHONUNBUFFERED=1
+
+# Hardening: read-only system, writable cache only
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/hydrolitics/app/cache
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+MemoryMax=3G
+
+[Install]
+WantedBy=multi-user.target
