@@ -86,6 +86,11 @@ for (const l of meta.layers) {
 
 Road numbers must always carry the word **indicative**. Show `flood_range_ha` next to the area.
 
+`roads_osm_20200501` (object or `null`): `{drivable_km, all_km, network_km, pack_network_km, note}` —
+the same footprint over OSM as it was on the breach date. Show it as a secondary line under the road
+cards, e.g. *"On 2020 OSM: 39.4 km drivable · 45.5 km all (network then 419 km vs 833 km now)"*.
+`roads_by_class.json` rows also carry `exposed_km_osm_20200501`.
+
 ### Other documents
 
 | file | shape | panel |
