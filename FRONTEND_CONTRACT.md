@@ -66,6 +66,8 @@ for (const l of meta.layers) {
 | `roads_exposed.geojson` | 140 | `osm_id`, `highway`, `is_drivable`, `name`, `exposed_km` |
 | `roads_all.geojson` | 1 263 | `osm_id`, `highway`, `is_drivable`, `name` (context, thin grey) |
 | `priority.geojson` | 12 | `location_id`, `lat`, `lon`, `asset_type`, `priority_rank`, `priority_reason`, `confidence`, `notes`, `score` |
+| `settlements.geojson` | 52 | `osm_id`, `name`, `place`, `status` (`connected` / `potentially_isolated` / `not_assessed`), `isolation_confidence` (`high`/`medium`/`""`), `reason` |
+| `isolating_crossings.geojson` | 42 | `place`, `osm_id`, `highway`, `road_name`, `flooded_m`, `isolation_confidence` — flooded road crossings on every route out of an isolated settlement |
 | `validation.geojson` | 36 | `point_id`, `suggested_label`, `model_output`, `category`, `dVV_db`, `dVH_db`, `post_vv_db`, `post_vh_db`, `worldcover_class`, `confidence`, `stratum`, `notes` |
 
 `asset_type` ∈ `road | cropland | settlement_edge | mixed`; `confidence` ∈ `high | medium | uncertain`;
@@ -90,6 +92,11 @@ Road numbers must always carry the word **indicative**. Show `flood_range_ha` ne
 the same footprint over OSM as it was on the breach date. Show it as a secondary line under the road
 cards, e.g. *"On 2020 OSM: 39.4 km drivable · 45.5 km all (network then 419 km vs 833 km now)"*.
 `roads_by_class.json` rows also carry `exposed_km_osm_20200501`.
+
+`settlement_access` (object or `null`): `{assessed, potentially_isolated, names[], note}` — show as a card
+*"5 settlements: every mapped route out crosses the flood — check first"* and style
+`settlements.geojson` by `status` (magenta = potentially isolated). Both files are listed in `meta.vectors`
+only when present.
 
 ### Other documents
 

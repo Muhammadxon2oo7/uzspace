@@ -57,17 +57,31 @@
     "osm_20200501_drivable_km": 39.44,
     "osm_20200501_all_km": 45.5,
     "osm_20200501_network_km": 419.14,
-    "osm_pack_network_km": 832.94
+    "osm_pack_network_km": 832.94,
+    "network_graph_nodes": 3795,
+    "network_graph_edges": 4230,
+    "network_boundary_exits": 33,
+    "network_flooded_edges": 180,
+    "network_min_crossing_m": 20.0,
+    "network_robust_crossing_m": 50.0,
+    "network_nodes_reaching_exit_dry_pct": 98.3,
+    "network_places_total": 52,
+    "network_places_inside": 27,
+    "network_places_assessed": 26,
+    "network_places_not_assessed_inside": 1,
+    "network_places_potentially_isolated": 5,
+    "network_isolating_crossings": 42
   },
   "timings_s": {
-    "load": 0.89,
-    "lee_filter": 3.27,
-    "flood_mask": 0.47,
-    "vectorize": 0.25,
-    "exposure": 5.08,
+    "load": 0.85,
+    "lee_filter": 3.26,
+    "flood_mask": 0.57,
+    "vectorize": 0.41,
+    "exposure": 5.49,
     "validation": 0.11,
-    "sensitivity_baselines": 10.86,
-    "priority": 1.14
+    "sensitivity_baselines": 10.71,
+    "settlement_access": 5.27,
+    "priority": 0.86
   },
   "independence": "Detection uses Sentinel-1 only. Sentinel-2 (2020-04-19, 2020-05-04) is not used, so the 36-point sample check is independent of the method."
 }

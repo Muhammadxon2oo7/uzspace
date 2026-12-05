@@ -30,5 +30,17 @@
     "pack_network_km": 832.94,
     "note": "Same flood footprint over OpenStreetMap as it was on 2020-05-01 (Overpass attic query). Official totals use the pack roads."
   },
+  "settlement_access": {
+    "assessed": 26,
+    "potentially_isolated": 5,
+    "names": [
+      "Baliqchi",
+      "Chinobod",
+      "Juvonsiyroq",
+      "Shodlik",
+      "Yangi O'zbekiston"
+    ],
+    "note": "Every mapped drivable route out of the pilot area crosses the flood footprint (>= 20 m of road inside it). Indicative: OSM roads post-date 2020; says nothing about actual passability."
+  },
   "interpretation": "Assets inside the mapped flood footprint are potentially exposed. This does not establish confirmed damage, road closure, or the presence of people."
 }

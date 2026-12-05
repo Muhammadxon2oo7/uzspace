@@ -92,7 +92,9 @@
     "roads_exposed": "roads_exposed.geojson",
     "roads_all": "roads_all.geojson",
     "priority": "priority.geojson",
-    "validation": "validation.geojson"
+    "validation": "validation.geojson",
+    "settlements": "settlements.geojson",
+    "isolating_crossings": "isolating_crossings.geojson"
   },
   "params": {
     "lee_size": 5,

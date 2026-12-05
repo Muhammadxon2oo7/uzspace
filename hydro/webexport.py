@@ -104,7 +104,8 @@ def _records(df: pd.DataFrame) -> list[dict]:
     return json.loads(df.to_json(orient="records"))
 
 
-def export(web_dir: Path, pack, f, flood, flood_polys, exposed_roads, by_class, val_table, priority, info: dict) -> None:
+def export(web_dir: Path, pack, f, flood, flood_polys, exposed_roads, by_class, val_table, priority, info: dict,
+           settlements=None, crossings=None) -> None:
     web_dir = Path(web_dir)
     (web_dir / "layers").mkdir(parents=True, exist_ok=True)
     W = _Warper(pack)
@@ -145,6 +146,13 @@ def export(web_dir: Path, pack, f, flood, flood_polys, exposed_roads, by_class, 
     _gj(roads[["osm_id", "highway", "is_drivable", "name", "exposed_km", "geometry"]], web_dir / "roads_exposed.geojson")
     allr = pack.roads[["osm_id", "highway", "is_drivable", "name", "geometry"]]
     _gj(allr, web_dir / "roads_all.geojson", simplify_m=2)
+    vectors = ["aoi", "flood", "roads_exposed", "roads_all", "priority", "validation"]
+    if settlements is not None:
+        _gj(settlements[["osm_id", "name", "place", "status", "isolation_confidence", "reason", "geometry"]],
+            web_dir / "settlements.geojson")
+        _gj(crossings[["place", "osm_id", "highway", "road_name", "flooded_m", "isolation_confidence", "geometry"]],
+            web_dir / "isolating_crossings.geojson")
+        vectors += ["settlements", "isolating_crossings"]
     (web_dir / "priority.geojson").unlink(missing_ok=True)
     priority.to_file(web_dir / "priority.geojson", driver="GeoJSON")
     vt = val_table.copy()
@@ -161,7 +169,7 @@ def export(web_dir: Path, pack, f, flood, flood_polys, exposed_roads, by_class, 
         "center": [(W.bounds[0] + W.bounds[2]) / 2, (W.bounds[1] + W.bounds[3]) / 2],
         "image_corners": W.corners,
         "layers": [{"id": k, "url": f"layers/{k}.png", "description": d} for k, (_, d) in layers.items()],
-        "vectors": {k: f"{k}.geojson" for k in ("aoi", "flood", "roads_exposed", "roads_all", "priority", "validation")},
+        "vectors": {k: f"{k}.geojson" for k in vectors},
         "params": PARAMS.to_dict(),
         "generated_by": "run_pack.py --web",
     }
@@ -192,6 +200,13 @@ def export(web_dir: Path, pack, f, flood, flood_polys, exposed_roads, by_class, 
                                 "note": "Same flood footprint over OpenStreetMap as it was on 2020-05-01 "
                                         "(Overpass attic query). Official totals use the pack roads."}
                                if "osm_20200501_all_km" in info["extra"] else None),
+        "settlement_access": ({
+            "assessed": info["extra"]["network_places_assessed"],
+            "potentially_isolated": info["extra"]["network_places_potentially_isolated"],
+            "names": sorted(settlements.loc[settlements["status"] == "potentially_isolated", "name"]),
+            "note": "Every mapped drivable route out of the pilot area crosses the flood footprint (>= 20 m of road "
+                    "inside it). Indicative: OSM roads post-date 2020; says nothing about actual passability.",
+        } if settlements is not None else None),
         "interpretation": "Assets inside the mapped flood footprint are potentially exposed. This does not "
                           "establish confirmed damage, road closure, or the presence of people.",
     }

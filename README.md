@@ -23,6 +23,7 @@ draw any area, or re-run the rule with other thresholds live.
 | Potentially exposed roads, all classes | **75.39 km** | *indicative*; 39.28 km of this is `track` |
 | Built-up land inside the footprint | 40.1 ha | extra, not in the template |
 | Roads on **OSM as of 2020-05-01** (date-matched check) | 39.44 km drivable · 45.50 km all | extra — see *Road data vs event date* |
+| Settlements whose every mapped drivable route crosses the footprint | **5 of 26** assessed | extra — see *Settlement access* |
 | Permanent-water pixels counted as new flood | **0 ha** | 584 ha of reservoir drawdown excluded |
 
 **Sample check — 36 validation points:**
@@ -50,29 +51,9 @@ These counts describe the checked sample only. They are not an area-wide accurac
 
 | Rank | Type | Why |
 |---|---|---|
-| FL-001 | road | trunk road "Toshkent-Jizzax road": 0.08 km of this way inside the flood; 52 % of the 500 m surroundings flooded; 7.3 ha built-up within 300 m |
-| FL-002 | road | same trunk road, 0.26 km inside the flood; 50 % of the surroundings flooded |
-| FL-003 | mixed | trunk road within 150 m, built-up land at the flood margin, 38 % of surroundings flooded |
-
-### Road data vs event date
-
-The pack's roads are a recent OSM extract (833 km inside the pilot boundary). We re-downloaded OSM
-**as it was on 1 May 2020** with an Overpass date query (`scripts/fetch_osm_snapshot.py`, same 15
-classes, same `is_drivable` rule, same clipping). A control run on today's OSM reproduces the pack
-(870 km vs 833 km; OSM has grown since the pack was prepared), so the extraction is consistent.
-
-| Same flood footprint over… | Road network | Drivable exposed | All roads exposed | of which `track` |
-|---|---:|---:|---:|---:|
-| Pack roads (official, current OSM) | 832.9 km | **31.89 km** | **75.39 km** | 39.28 km |
-| OSM on 2020-05-01 | 419.1 km | 39.44 km | 45.50 km | 1.70 km |
-
-The road network roughly doubled after the event. About 30 of the 39.3 km of exposed `track` did
-not exist in OSM in 2020, so the official all-roads total largely reflects mapping since the event.
-The drivable total goes the other way: of the 34.8 km exposed `unclassified` road in the 2020
-snapshot, 21.2 km are still `unclassified`, 5.5 km are now tagged `track` (not drivable) and 8.2 km
-were later deleted or redrawn under new IDs. Both totals depend on OSM mapping and
-tagging, which is why they are labelled *indicative*. The official template uses the pack roads so
-that teams stay comparable; the date-matched figures are in `outputs/road_exposure_osm_20200501.csv`.
+| FL-001 | road | trunk road "Toshkent-Jizzax road", 0.08 km inside the flood, 52 % of the 500 m surroundings flooded; on every mapped route out of Yangi O'zbekiston |
+| FL-002 | mixed | same trunk road, 0.27 km inside the flood, built-up land nearby; on every mapped route out of Yangi O'zbekiston |
+| FL-003 | road | unclassified road, 0.60 km inside the flood, 82 % of surroundings flooded; on every mapped route out of **Baliqchi** (high isolation confidence) |
 
 ---
 
@@ -110,7 +91,7 @@ EPSG:3857 for display only.
 
 **Priority scoring.** Candidates are exposed road segments, cropland blocks and flood edges next to
 built-up land. Score = 0.35 × road class + 0.25 × flood share within 500 m + 0.20 × built-up within 300 m
-+ 0.20 × confidence. Selection keeps locations ≥ 500 m apart, at most one per OSM way and two per road
++ 0.20 × confidence, plus an isolation bonus for crossings on every route out of a settlement. Selection keeps locations ≥ 500 m apart, at most one per OSM way and two per road
 name, with a type mix (roads, cropland, settlement edges), so the list is not twelve points on one road.
 Every row carries a plain-language reason.
 
@@ -195,6 +176,7 @@ Every row of `outputs/validation_results.csv` contains the dB values, confidence
 | Cropland | ESA WorldCover 2020 v100 | yes (same year) | 10 m classification errors |
 | Roads | OpenStreetMap (current extract) | **no** — later than May 2020 → totals *indicative* | network doubled since 2020; date-matched totals from OSM on 2020-05-01 reported alongside |
 | Roads (check) | OpenStreetMap on 2020-05-01 (Overpass date query) | yes | 2020 mapping was sparser; rural tracks largely missing |
+| Settlements | OpenStreetMap `place` nodes (current), pilot boundary + 5 km | no (current OSM) | points, not outlines; 52 places, 27 inside the boundary |
 | Validation reference | Sentinel-2 L2A 2020-04-19 / 2020-05-04 | 1 day before the radar pass | labels not expert-verified |
 
 **Independence.** Detection uses Sentinel-1 only. Sentinel-2 (2020-04-19, 2020-05-04) is not used
@@ -272,6 +254,7 @@ What-if results are labelled as such and never overwrite `outputs/`. Full schema
 | `outputs/exposed_roads.gpkg` | road segments inside the footprint, EPSG:32642 |
 | `outputs/exposed_cropland.tif` | binary, EPSG:32642, 10 m (255 = outside AOI) |
 | `outputs/new_flood_mask.tif`, `flood_confidence.tif` | raster mask and confidence (1 uncertain, 2 medium, 3 high) |
+| `outputs/settlement_access.csv`, `settlement_access_crossings.geojson` | status of each OSM settlement and the flooded crossings that isolate it |
 | `outputs/road_exposure_osm_20200501.csv` | exposed km by class: pack roads vs OSM on the breach date |
 | `outputs/sensitivity_*.csv`, `baseline_comparison.csv`, `dev_results.csv`, `extra_metrics.csv`, `run_info.json` | evidence behind the numbers |
 | `outputs/web/` | dashboard layers (PNG + corners), GeoJSON and JSON documents |
@@ -290,6 +273,7 @@ hydro/
   sensitivity.py  threshold / filter / MMU grids (dev points only)
   baselines.py    single-date, undirected, Otsu
   priority.py     candidate scoring and diverse selection
+  network.py      settlement access: road graph, boundary exits, isolating crossings
   report.py       template CSVs, GeoPackages, GeoTIFFs, run_info
   webexport.py    dashboard layers
   live.py         in-memory engine for the live API
@@ -297,6 +281,7 @@ run_pack.py       one-command pipeline
 server.py         dashboard + live API (Python standard library)
 scripts/check_outputs.py   submission checker
 scripts/fetch_osm_snapshot.py   OSM roads as of a given date (run once, online)
+scripts/fetch_osm_places.py     OSM settlement points (run once, online)
 ```
 
 ---

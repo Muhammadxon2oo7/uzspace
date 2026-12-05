@@ -27,6 +27,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", default=Path("outputs"), type=Path, help="output directory (default: outputs/)")
     ap.add_argument("--roads-snapshot", type=Path, default=Path(__file__).resolve().parent / "data/osm_roads_20200501.gpkg",
                     help="OSM roads as of the breach date (scripts/fetch_osm_snapshot.py); used for a date-matched check")
+    ap.add_argument("--places", type=Path, default=Path(__file__).resolve().parent / "data/osm_places_sardoba.geojson",
+                    help="OSM settlement points (scripts/fetch_osm_places.py); enables the settlement access check")
     ap.add_argument("--skip-sensitivity", action="store_true", help="skip the sensitivity grid (faster)")
     ap.add_argument("--web", action="store_true", help="also export web-ready layers to <out>/web/")
     args = ap.parse_args(argv)
@@ -90,7 +92,20 @@ def main(argv: list[str] | None = None) -> int:
     base = baselines.run_baselines(pack, f)
     t = lap("sensitivity_baselines", t)
 
-    prio = priority.priority_locations(pack, flood, roads, crop_mask)
+    settlements = crossings = None
+    if args.places and args.places.exists():
+        # Optional, offline: OSM settlement points saved in data/ (scripts/fetch_osm_places.py).
+        from hydro import network
+        settlements, crossings, net_summary = network.assess(gpd.read_file(args.places), pack.roads, pack.aoi, polys)
+        crossings = crossings.merge(settlements[["osm_id", "isolation_confidence"]].rename(
+            columns={"osm_id": "place_osm_id"}), on="place_osm_id", how="left")
+        diagnostics.update({f"network_{k}": v for k, v in net_summary.items()})
+        iso = settlements[settlements["status"] == "potentially_isolated"]
+        print(f"  settlements: {net_summary['places_assessed']} assessed, {len(iso)} potentially isolated "
+              f"({', '.join(iso['name'])})")
+    t = lap("settlement_access", t)
+
+    prio = priority.priority_locations(pack, flood, roads, crop_mask, isolating=crossings)
     t = lap("priority", t)
 
     if args.skip_sensitivity:
@@ -105,11 +120,18 @@ def main(argv: list[str] | None = None) -> int:
             print("  sensitivity: skipped — ranges collapse to the frozen value (run without --skip-sensitivity)")
     info = report.write_all(args.out, pack, f, flood, polys, roads, by_class, crop_mask, val_table,
                             dev_table, prio, sens, base, diagnostics, timings)
+    if settlements is not None:
+        cols = ["name", "place", "status", "isolation_confidence", "reason", "road_nodes_within_500m", "osm_id"]
+        sa = settlements[cols].assign(lat=settlements.geometry.y.round(6), lon=settlements.geometry.x.round(6))
+        sa.to_csv(args.out / "settlement_access.csv", index=False)
+        (args.out / "settlement_access_crossings.geojson").unlink(missing_ok=True)
+        crossings.to_crs(4326).to_file(args.out / "settlement_access_crossings.geojson", driver="GeoJSON")
     t = lap("write_outputs", t)
 
     if args.web:
         from hydro import webexport
-        webexport.export(args.out / "web", pack, f, flood, polys, roads, by_class, val_table, prio, info)
+        webexport.export(args.out / "web", pack, f, flood, polys, roads, by_class, val_table, prio, info,
+                         settlements=settlements, crossings=crossings)
         t = lap("web_export", t)
 
     timings["total"] = round(time.perf_counter() - t0, 2)

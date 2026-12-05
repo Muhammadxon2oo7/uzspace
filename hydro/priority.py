@@ -1,4 +1,7 @@
-"""Ranked inspection locations ("check first"), built only from the data pack.
+"""Ranked inspection locations ("check first"), built from the data pack.
+
+Optional: crossings that isolate a settlement (hydro/network.py, offline OSM place file in data/) add a
+bonus and a small quota. Without that file the list is computed from the data pack alone.
 
 Candidates
   road            each clipped road part inside the flood (midpoint)
@@ -13,6 +16,7 @@ Transparent score (weights published in the README):
         + 0.25 * flood_share     share of flooded pixels within 500 m (how surrounded by water)
         + 0.20 * builtup_near    min(1, built-up ha within 300 m / 5 ha)
         + 0.20 * confidence      high 1.0, medium 0.6, uncertain 0.3
+        + isolation bonus        +0.15 (high) / +0.10 (medium) if the road is on every mapped route out of a settlement
 
 Selection: candidates closer than 500 m to an already chosen one are skipped, at most one
 location per OSM way and two per named road, and each candidate type gets a small quota (roads 4, cropland 3,
@@ -34,6 +38,8 @@ from .flood import CONF_HIGH, CONF_MEDIUM, CONF_NAMES, CONF_UNCERTAIN, FloodResu
 from .io import Pack
 
 W_ROAD, W_PATCH, W_BUILT, W_CONF = 0.35, 0.25, 0.20, 0.20
+# Bonus for a flooded crossing on every mapped route out of a settlement (hydro/network.py), by isolation confidence.
+ISOLATION_BONUS = {"high": 0.15, "medium": 0.10}
 ROAD_WEIGHT = {
     "motorway": 1.0, "trunk": 1.0, "primary": 1.0, "motorway_link": 1.0, "trunk_link": 1.0, "primary_link": 1.0,
     "secondary": 0.8, "secondary_link": 0.8, "tertiary": 0.6, "tertiary_link": 0.6,
@@ -106,13 +112,25 @@ def build_candidates(pack: Pack, flood: FloodResult, exposed_roads: gpd.GeoDataF
     return pd.DataFrame(cands)
 
 
+def _isolation_index(isolating: gpd.GeoDataFrame | None) -> dict:
+    """osm_id -> (sorted settlement names, best isolation confidence)."""
+    if isolating is None or not len(isolating):
+        return {}
+    out = {}
+    for osm_id, grp in isolating.groupby("osm_id"):
+        confs = set(grp["isolation_confidence"])
+        out[osm_id] = (sorted(set(grp["place"])), "high" if "high" in confs else "medium")
+    return out
+
+
 def score_candidates(pack: Pack, flood: FloodResult, cands: pd.DataFrame,
-                     exposed_roads: gpd.GeoDataFrame) -> pd.DataFrame:
+                     exposed_roads: gpd.GeoDataFrame, isolating: gpd.GeoDataFrame | None = None) -> pd.DataFrame:
     flood_lab, _ = label(flood.mask, structure=np.ones((3, 3), bool))
     patch_px = np.bincount(flood_lab.ravel())
     patch_px[0] = 0
     built = pack.worldcover == 50
     roads_idx = exposed_roads.sindex if len(exposed_roads) else None
+    iso = _isolation_index(isolating)
 
     recs = []
     for _, c in cands.iterrows():
@@ -147,7 +165,10 @@ def score_candidates(pack: Pack, flood: FloodResult, cands: pd.DataFrame,
             conf = CONF_UNCERTAIN
 
         score = W_ROAD * road_w + W_PATCH * patch_score + W_BUILT * built_score + W_CONF * CONF_SCORE[conf]
+        places, iso_conf = iso.get(c.get("osm_id"), ([], "")) if c.source == "road" else ([], "")
+        score += ISOLATION_BONUS.get(iso_conf, 0.0)
         recs.append({**c.to_dict(), "road_w": road_w, "near_highway": best_hw, "near_road_m": best_len,
+                     "isolates": ", ".join(places), "isolation_confidence": iso_conf,
                      "patch_ha": patch * HA_PER_PIXEL, "flood_share_500m": patch_score, "builtup_ha_300m": built_ha,
                      "conf_code": conf, "score": round(score, 4)})
     return pd.DataFrame(recs).sort_values("score", ascending=False).reset_index(drop=True)
@@ -165,6 +186,9 @@ def _asset_type(row) -> str:
 
 def _reason(row) -> str:
     parts = []
+    if getattr(row, "isolates", ""):
+        parts.append(f"on every mapped drivable route out of {row.isolates} "
+                     f"({row.isolation_confidence} isolation confidence)")
     if row.source == "road":
         name = f" '{row.road_name}'" if isinstance(row.road_name, str) and row.road_name else ""
         parts.append(f"{row.highway} road{name}: {row.clipped_m / 1000:.2f} km of this way inside the flood")
@@ -183,6 +207,7 @@ def _reason(row) -> str:
 
 
 QUOTA = {"road": 4, "cropland": 3, "settlement_edge": 3, "uncertain_zone": 1}
+ISOLATION_QUOTA = 2  # crossings that isolate different settlements, taken first when available
 MAX_PER_ROAD_NAME = 2
 
 
@@ -202,6 +227,15 @@ def select(scored: pd.DataFrame, n: int = 12) -> pd.DataFrame:
             return False
         return all(np.hypot(*(xy[i] - xy[j])) >= MIN_SPACING_M for j in chosen)
 
+    if "isolates" in scored:  # one crossing per isolated settlement group, best score first
+        seen: set[str] = set()
+        for i in np.flatnonzero(scored["isolates"].fillna("").astype(str).str.len().to_numpy() > 0):
+            if len(chosen) == ISOLATION_QUOTA:
+                break
+            names_i = set(scored["isolates"].iloc[i].split(", "))
+            if not (names_i & seen) and ok(i):
+                chosen.append(i)
+                seen |= names_i
     for source, q in QUOTA.items():  # guaranteed variety
         taken = 0
         idx = np.flatnonzero(src == source)
@@ -222,9 +256,10 @@ def select(scored: pd.DataFrame, n: int = 12) -> pd.DataFrame:
 
 
 def priority_locations(pack: Pack, flood: FloodResult, exposed_roads: gpd.GeoDataFrame,
-                       exposed_cropland: np.ndarray, n: int = 12) -> gpd.GeoDataFrame:
+                       exposed_cropland: np.ndarray, n: int = 12,
+                       isolating: gpd.GeoDataFrame | None = None) -> gpd.GeoDataFrame:
     cands = build_candidates(pack, flood, exposed_roads, exposed_cropland)
-    top = select(score_candidates(pack, flood, cands, exposed_roads), n)
+    top = select(score_candidates(pack, flood, cands, exposed_roads, isolating), n)
     gdf = gpd.GeoDataFrame(top, geometry=gpd.points_from_xy(top.x, top.y), crs=CRS_ANALYSIS)
     ll = gdf.to_crs(CRS_LATLON)
     post = EVENT["post"]["date"]
