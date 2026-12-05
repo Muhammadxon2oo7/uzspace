@@ -1,0 +1,69 @@
+{
+  "event": {
+    "name": "Sardoba Dam Breach, Syrdarya Region, Uzbekistan",
+    "breach_date": "2020-05-01",
+    "pre": {
+      "scene_id": "S1A_IW_GRDH_1SDV_20200423T012955_20200423T013020_032248_03BAF3_rtc",
+      "acquired_utc": "2020-04-23T01:30:08Z",
+      "date": "2020-04-23"
+    },
+    "post": {
+      "scene_id": "S1A_IW_GRDH_1SDV_20200505T012956_20200505T013021_032423_03C11E_rtc",
+      "acquired_utc": "2020-05-05T01:30:08Z",
+      "date": "2020-05-05"
+    },
+    "orbit": "Sentinel-1A, relative orbit 151, descending, IW GRD gamma0 RTC (dB)"
+  },
+  "params": {
+    "lee_size": 5,
+    "enl": 4.4,
+    "dvv_drop_db": -3.0,
+    "post_vv_water_db": -15.0,
+    "dvh_drop_db": -3.0,
+    "uncertain_margin_db": 0.5,
+    "mmu_px": 50,
+    "connectivity": 8,
+    "reservoir_rise_db": 3.0
+  },
+  "crs": "EPSG:32642",
+  "summary": {
+    "likely_newly_flooded_area": 10339.1,
+    "potentially_exposed_cropland": 5376.8,
+    "potentially_exposed_drivable_roads": 31.89,
+    "potentially_exposed_all_roads": 75.39,
+    "diag_correctly_detected_flooding": 10,
+    "diag_false_positives": 0,
+    "diag_missed_flooding": 4,
+    "diag_correctly_non_flooded": 14,
+    "diag_uncertain_cases": 8
+  },
+  "extra": {
+    "flood_area_range_post_vv_pm1db_ha": "9000.0-11239.1",
+    "flood_area_range_full_grid_ha": "8381.5-11815.5",
+    "builtup_in_flood_ha": 40.1,
+    "flood_patches": 604,
+    "removed_by_mmu_ha": 188.0,
+    "aoi_ha": 87612.5,
+    "flood_share_of_aoi_pct": 11.8,
+    "rise_in_permanent_water_ha": 584.1,
+    "undirected_rule_total_ha": 34707.7,
+    "undirected_rule_inside_permanent_water_ha": 849.0,
+    "undirected_rule_increase_pixels_ha": 21345.9,
+    "new_flood_inside_permanent_water_ha": 0.0,
+    "flood_high_ha": 8089.5,
+    "flood_medium_ha": 1461.0,
+    "flood_uncertain_ha": 788.6,
+    "vh_agreement_pct": 78.2
+  },
+  "timings_s": {
+    "load": 0.92,
+    "lee_filter": 3.59,
+    "flood_mask": 0.43,
+    "vectorize": 0.24,
+    "exposure": 2.54,
+    "validation": 0.1,
+    "sensitivity_baselines": 9.63,
+    "priority": 0.72
+  },
+  "independence": "Detection uses Sentinel-1 only. Sentinel-2 (2020-04-19, 2020-05-04) is not used, so the 36-point sample check is independent of the method."
+}

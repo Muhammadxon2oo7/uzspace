@@ -1,0 +1,10 @@
+metric,value,unit,notes
+likely_newly_flooded_area,10339.1,ha,"Sentinel-1 dVV < -3 dB AND post VV < -15 dB (Lee 5x5), permanent_water_mask == 1 excluded, patches >= 0.5 ha; 5 May 2020 = 4 days after breach, not peak extent"
+potentially_exposed_cropland,5376.8,ha,"Flood mask x cropland_mask_2020.tif == 1 (ESA WorldCover 2020 class 40, matches event year)"
+potentially_exposed_drivable_roads,31.89,km,"INDICATIVE: osm_roads.gpkg is_drivable == True, geometry clipped to flood polygons; OSM post-dates May 2020"
+potentially_exposed_all_roads,75.39,km,"INDICATIVE: all OSM highway classes, clipped length; see exposed_roads_by_class.csv"
+diag_correctly_detected_flooding,10,count,"36-point sample check: describes the sample only, not area-wide accuracy"
+diag_false_positives,0,count,Reference non_flooded / map flooded
+diag_missed_flooding,4,count,Reference flooded / map non_flooded
+diag_correctly_non_flooded,14,count,Reference non_flooded / map non_flooded
+diag_uncertain_cases,8,count,Only points with suggested_label == uncertain

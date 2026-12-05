@@ -1,0 +1,5 @@
+mmu_px,dev_correct,dev_total,flood_ha,frozen,mmu_ha
+0,8,9,10527.1,False,0.0
+20,8,9,10442.8,False,0.2
+50,8,9,10339.1,True,0.5
+100,8,9,10184.4,False,1.0

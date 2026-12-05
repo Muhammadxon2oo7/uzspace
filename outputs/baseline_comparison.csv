@@ -1,0 +1,5 @@
+method,description,area_ha,inside_permanent_water_ha,dev,Correctly detected flooding,False positives,Missed flooding,Correctly non-flooded,Uncertain cases
+hydrolitics (frozen),"dVV < -3 dB AND post VV < -15 dB, permanent water masked",10339.1,0.0,8/9,10,0,4,14,8
+single_date,post_VV < -15 dB only (no pre-event image),11243.2,0.0,8/9,10,0,4,14,8
+undirected,"|dVV| > 3 dB, no permanent-water mask",34707.7,849.0,5/9,11,4,3,10,8
+otsu_directional,dVV < -3 dB AND post_VV < Otsu (-12.26 dB),12240.7,0.0,8/9,10,1,4,13,8

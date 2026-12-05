@@ -1,0 +1,37 @@
+point_id,suggested_label,model_output,category,dVV_db,dVH_db,post_vv_db,post_vh_db,worldcover_class,confidence,stratum,lat,lon,notes
+VAL-01,flooded,flooded,Correctly detected flooding,-9.91,-5.98,-17.43,-24.45,40,high,flooded_cropland,40.607527,68.533266,Strong VV drop to open-water level with VH agreement. Cropland.
+VAL-02,flooded,flooded,Correctly detected flooding,-4.47,-4.98,-16.83,-24.11,40,high,flooded_cropland,40.536031,68.541792,Strong VV drop to open-water level with VH agreement. Cropland.
+VAL-03,flooded,flooded,Correctly detected flooding,-7.05,-3.64,-17.55,-24.53,40,high,flooded_cropland,40.607446,68.492723,Strong VV drop to open-water level with VH agreement. Cropland.
+VAL-04,flooded,non_flooded,Missed flooding,5.03,1.0,-6.6,-14.21,40,,flooded_cropland,40.546425,68.226875,Missed: backscatter ROSE — consistent with flooded vegetation (double-bounce) hiding the water. Cropland.
+VAL-05,flooded,flooded,Correctly detected flooding,-5.88,-5.31,-15.84,-21.01,60,high,flooded_other,40.512511,68.518109,Strong VV drop to open-water level with VH agreement. Bare / sparse vegetation.
+VAL-06,flooded,non_flooded,Missed flooding,1.14,3.57,-8.35,-17.17,40,,flooded_cropland,40.540466,68.443868,Missed: backscatter ROSE — consistent with flooded vegetation (double-bounce) hiding the water. Cropland.
+VAL-07,flooded,non_flooded,Missed flooding,-0.1,0.98,-9.97,-18.38,40,,flooded_cropland,40.563046,68.455966,Missed: weak change — water may have receded between the 4 May optical reference and the 5 May SAR pass. Cropland.
+VAL-08,flooded,flooded,Correctly detected flooding,-6.7,-4.63,-16.73,-23.72,40,high,flooded_cropland,40.526744,68.476331,Strong VV drop to open-water level with VH agreement. Cropland.
+VAL-09,flooded,flooded,Correctly detected flooding,-5.29,-9.0,-17.26,-25.86,60,high,flooded_other,40.554828,68.533869,Strong VV drop to open-water level with VH agreement. Bare / sparse vegetation.
+VAL-10,flooded,flooded,Correctly detected flooding,-4.51,-2.28,-15.48,-22.13,40,uncertain,flooded_cropland,40.494805,68.376155,Strong VV drop to open-water level. Cropland.
+VAL-11,flooded,flooded,Correctly detected flooding,-9.98,-6.37,-16.85,-23.74,40,high,flooded_cropland,40.614541,68.50851,Strong VV drop to open-water level with VH agreement. Cropland.
+VAL-12,flooded,flooded,Correctly detected flooding,-11.22,-5.4,-19.75,-23.78,60,high,flooded_other,40.405928,68.538669,Strong VV drop to open-water level with VH agreement. Bare / sparse vegetation.
+VAL-13,flooded,non_flooded,Missed flooding,-1.58,-3.27,-12.74,-19.92,60,,flooded_other,40.518826,68.542382,Missed: VH dropped but VV change stayed above the threshold — shallow water or receding water. Bare / sparse vegetation.
+VAL-14,flooded,flooded,Correctly detected flooding,-4.41,-4.47,-18.11,-23.88,30,high,flooded_other,40.575258,68.528883,Strong VV drop to open-water level with VH agreement. Grassland.
+VAL-15,non_flooded,non_flooded,Correctly non-flooded,1.76,1.85,-7.93,-14.28,40,,non_flooded_cropland,40.577975,68.431979,No water signature. Cropland.
+VAL-16,non_flooded,non_flooded,Correctly non-flooded,2.77,3.22,-4.91,-11.86,40,,non_flooded_cropland,40.363926,68.230377,No water signature. Cropland.
+VAL-17,non_flooded,non_flooded,Correctly non-flooded,4.35,4.37,-7.53,-11.81,40,,non_flooded_cropland,40.444071,68.503386,No water signature. Cropland.
+VAL-18,non_flooded,non_flooded,Correctly non-flooded,0.57,1.84,-9.37,-14.69,60,,non_flooded_other,40.56084,68.297582,No water signature. Bare / sparse vegetation.
+VAL-19,non_flooded,non_flooded,Correctly non-flooded,-0.74,0.65,-10.8,-15.67,40,,non_flooded_cropland,40.591586,68.380929,No water signature. Cropland.
+VAL-20,non_flooded,non_flooded,Correctly non-flooded,-4.7,0.54,-12.3,-19.7,40,,non_flooded_cropland,40.424131,68.419718,No water signature. Cropland.
+VAL-21,non_flooded,non_flooded,Correctly non-flooded,3.05,1.04,-8.94,-16.27,40,,non_flooded_cropland,40.369993,68.519361,No water signature. Cropland.
+VAL-22,non_flooded,non_flooded,Correctly non-flooded,4.64,4.54,-6.62,-12.55,40,,non_flooded_cropland,40.367976,68.34682,No water signature. Cropland.
+VAL-23,non_flooded,non_flooded,Correctly non-flooded,0.18,1.11,-11.27,-15.12,40,,non_flooded_cropland,40.441165,68.235039,No water signature. Cropland.
+VAL-24,non_flooded,non_flooded,Correctly non-flooded,0.96,1.45,-7.43,-14.7,40,,non_flooded_cropland,40.420635,68.25036,No water signature. Cropland.
+VAL-25,non_flooded,non_flooded,Correctly non-flooded,1.97,4.11,-10.4,-13.37,40,,non_flooded_cropland,40.385843,68.351949,No water signature. Cropland.
+VAL-26,non_flooded,non_flooded,Correctly non-flooded,5.01,3.84,-6.86,-15.3,40,,non_flooded_cropland,40.517129,68.356353,No water signature. Cropland.
+VAL-27,non_flooded,non_flooded,Correctly non-flooded,-0.56,1.75,-12.55,-15.95,40,,non_flooded_cropland,40.367299,68.250009,No water signature. Cropland.
+VAL-28,non_flooded,non_flooded,Correctly non-flooded,1.97,3.84,-8.51,-12.53,40,,non_flooded_cropland,40.354926,68.288065,No water signature. Cropland.
+VAL-29,uncertain,non_flooded,Uncertain cases,-0.42,-0.26,-12.24,-18.65,60,,uncertain_other,40.572209,68.469951,Reference label uncertain; map says non_flooded. Bare / sparse vegetation.
+VAL-30,uncertain,non_flooded,Uncertain cases,5.01,4.42,-6.81,-15.4,60,,uncertain_other,40.361447,68.40577,Reference label uncertain; map says non_flooded. Bare / sparse vegetation.
+VAL-31,uncertain,non_flooded,Uncertain cases,-3.29,-1.94,-12.87,-20.21,40,,uncertain_cropland,40.525613,68.392634,Reference label uncertain; map says non_flooded. Cropland.
+VAL-32,uncertain,non_flooded,Uncertain cases,-0.48,-1.64,-11.57,-18.92,60,,uncertain_other,40.470277,68.388651,Reference label uncertain; map says non_flooded. Bare / sparse vegetation.
+VAL-33,uncertain,non_flooded,Uncertain cases,1.96,0.69,-6.12,-17.01,40,,uncertain_cropland,40.400576,68.377144,Reference label uncertain; map says non_flooded. Cropland.
+VAL-34,uncertain,non_flooded,Uncertain cases,0.87,-2.2,-10.84,-18.89,40,,uncertain_cropland,40.488258,68.492559,Reference label uncertain; map says non_flooded. Cropland.
+VAL-35,uncertain,non_flooded,Uncertain cases,1.31,0.75,-8.7,-14.27,40,,uncertain_cropland,40.535486,68.262424,Reference label uncertain; map says non_flooded. Cropland.
+VAL-36,uncertain,non_flooded,Uncertain cases,-0.14,0.43,-7.29,-11.91,40,,uncertain_cropland,40.611419,68.246695,Reference label uncertain; map says non_flooded. Cropland.
