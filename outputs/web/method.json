@@ -148,7 +148,7 @@
   },
   "baselines": [
     {
-      "method": "hydrolitics (frozen)",
+      "method": "toshqin (frozen)",
       "description": "dVV < -3 dB AND post VV < -15 dB, permanent water masked",
       "area_ha": 10339.1,
       "inside_permanent_water_ha": 0.0,

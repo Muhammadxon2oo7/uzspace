@@ -118,7 +118,7 @@ only when present.
 `priority.geojson` (and `outputs/priority_locations.geojson`) carry two extra properties. The official
 `priority_locations.csv` keeps the brief's template columns only.
 
-* `reason_parts` — JSON string, one object per clause of `priority_reason`, same order:
+* `reason_parts` — array (a real JSON array in the GeoJSON), one object per clause of `priority_reason`, same order:
 
   | `code` | fields | English clause |
   |---|---|---|

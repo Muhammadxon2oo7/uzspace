@@ -1,11 +1,11 @@
-point_id,label,model_output,category,dVV_db,dVH_db,post_vv_db,post_vh_db,worldcover_class,confidence,stratum,lat,lon,notes
-DEV-01,flooded,flooded,Correctly detected flooding,-3.26,-6.02,-16.96,-22.3,40,uncertain,flooded_cropland,40.459151,68.316216,Strong VV drop to open-water level with VH agreement. Cropland.
-DEV-02,flooded,non_flooded,Missed flooding,0.64,-0.55,-10.36,-19.69,40,,flooded_cropland,40.469883,68.536226,Missed: weak change — water may have receded between the 4 May optical reference and the 5 May SAR pass. Cropland.
-DEV-03,flooded,flooded,Correctly detected flooding,-5.47,-6.19,-16.41,-24.31,40,high,flooded_cropland,40.592721,68.504179,Strong VV drop to open-water level with VH agreement. Cropland.
-DEV-04,flooded,flooded,Correctly detected flooding,-5.69,-6.46,-16.85,-24.1,40,high,flooded_cropland,40.577788,68.488339,Strong VV drop to open-water level with VH agreement. Cropland.
-DEV-05,flooded,flooded,Correctly detected flooding,-7.73,-4.11,-19.02,-24.14,60,high,flooded_other,40.509708,68.494522,Strong VV drop to open-water level with VH agreement. Bare / sparse vegetation.
-DEV-06,non_flooded,non_flooded,Correctly non-flooded,3.67,0.04,-6.88,-17.64,40,,non_flooded_cropland,40.421916,68.358558,No water signature. Cropland.
-DEV-07,non_flooded,non_flooded,Correctly non-flooded,-1.48,1.27,-6.88,-14.55,40,,non_flooded_cropland,40.488637,68.45704,No water signature. Cropland.
-DEV-08,non_flooded,non_flooded,Correctly non-flooded,4.6,3.91,-7.58,-15.67,40,,non_flooded_cropland,40.615939,68.263195,No water signature. Cropland.
-DEV-09,non_flooded,non_flooded,Correctly non-flooded,4.14,0.78,-7.41,-17.25,40,,non_flooded_cropland,40.402107,68.360514,No water signature. Cropland.
-DEV-10,uncertain,non_flooded,Uncertain cases,0.59,3.41,-8.67,-13.6,40,,uncertain_cropland,40.434312,68.540007,Reference label uncertain; map says non_flooded. Cropland.
+point_id,label,model_output,category,dVV_db,dVH_db,post_vv_db,post_vh_db,worldcover_class,confidence,stratum,lat,lon,notes,note_code
+DEV-01,flooded,flooded,Correctly detected flooding,-3.26,-6.02,-16.96,-22.3,40,uncertain,flooded_cropland,40.459151,68.316216,Strong VV drop to open-water level with VH agreement. Cropland.,strong_drop_vh_agree
+DEV-02,flooded,non_flooded,Missed flooding,0.64,-0.55,-10.36,-19.69,40,,flooded_cropland,40.469883,68.536226,Missed: weak change — water may have receded between the 4 May optical reference and the 5 May SAR pass. Cropland.,missed_weak_change
+DEV-03,flooded,flooded,Correctly detected flooding,-5.47,-6.19,-16.41,-24.31,40,high,flooded_cropland,40.592721,68.504179,Strong VV drop to open-water level with VH agreement. Cropland.,strong_drop_vh_agree
+DEV-04,flooded,flooded,Correctly detected flooding,-5.69,-6.46,-16.85,-24.1,40,high,flooded_cropland,40.577788,68.488339,Strong VV drop to open-water level with VH agreement. Cropland.,strong_drop_vh_agree
+DEV-05,flooded,flooded,Correctly detected flooding,-7.73,-4.11,-19.02,-24.14,60,high,flooded_other,40.509708,68.494522,Strong VV drop to open-water level with VH agreement. Bare / sparse vegetation.,strong_drop_vh_agree
+DEV-06,non_flooded,non_flooded,Correctly non-flooded,3.67,0.04,-6.88,-17.64,40,,non_flooded_cropland,40.421916,68.358558,No water signature. Cropland.,no_signature
+DEV-07,non_flooded,non_flooded,Correctly non-flooded,-1.48,1.27,-6.88,-14.55,40,,non_flooded_cropland,40.488637,68.45704,No water signature. Cropland.,no_signature
+DEV-08,non_flooded,non_flooded,Correctly non-flooded,4.6,3.91,-7.58,-15.67,40,,non_flooded_cropland,40.615939,68.263195,No water signature. Cropland.,no_signature
+DEV-09,non_flooded,non_flooded,Correctly non-flooded,4.14,0.78,-7.41,-17.25,40,,non_flooded_cropland,40.402107,68.360514,No water signature. Cropland.,no_signature
+DEV-10,uncertain,non_flooded,Uncertain cases,0.59,3.41,-8.67,-13.6,40,,uncertain_cropland,40.434312,68.540007,Reference label uncertain; map says non_flooded. Cropland.,uncertain_reference
