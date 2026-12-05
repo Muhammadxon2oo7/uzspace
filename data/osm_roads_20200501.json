@@ -1,0 +1,25 @@
+{
+  "snapshot_date": "2020-05-01",
+  "overpass_base": "2026-12-05T12:07:05Z",
+  "features": 474,
+  "total_km": 419.14,
+  "drivable_km": 392.99,
+  "classes": [
+    "construction",
+    "footway",
+    "living_street",
+    "path",
+    "primary",
+    "primary_link",
+    "residential",
+    "secondary",
+    "secondary_link",
+    "service",
+    "tertiary",
+    "track",
+    "trunk",
+    "trunk_link",
+    "unclassified"
+  ],
+  "source": "OpenStreetMap contributors (ODbL) via Overpass API"
+}
