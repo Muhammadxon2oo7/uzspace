@@ -221,6 +221,13 @@ The 36 points are sampled at the nearest 10 m pixel of the final mask.
 
 Every row of `outputs/validation_results.csv` contains the dB values, confidence and a plain-language note.
 
+**Are the errors caused by our preprocessing?** No. The independent Earth Engine chain (sigma0 →
+gamma0, boxcar instead of Lee; see *Flood recession*) gives exactly the same sample check on 5 May —
+10 / 0 / 4 / 14 / 8, with the same four missed points. None of the four is wet on 11, 17 or 29 May
+either. The misses come from the physics of the scene (flooded vegetation brightening the signal,
+water receding before the radar pass), not from a filter or threshold choice, and no rule on this
+image pair can recover them without also mapping brightening as water.
+
 ### Sources of uncertainty
 
 | Source | Effect on this map |
@@ -321,6 +328,7 @@ files, CRS, priority schema and spacing, and forbidden wording. It exits non-zer
 | `POST /api/run` | re-run with other ΔVV / post-VV / MMU / Lee values → numbers, dev score, map overlay | 3–6 s, then cached |
 | `GET /api/export/<file>` | priority CSV/GeoJSON, summary, validation, roads by class, flood GeoJSON | — |
 
+`GET /` shows a small status page with the headline numbers, the endpoints and the downloads.
 What-if results are labelled as such and never overwrite `outputs/`. Full schemas: [FRONTEND_CONTRACT.md](FRONTEND_CONTRACT.md).
 
 ---
@@ -363,7 +371,8 @@ hydro/
   webexport.py    dashboard layers
   live.py         in-memory engine for the live API
 run_pack.py       one-command pipeline
-server.py         dashboard + live API (Python standard library)
+server.py         status page + data + live API (Python standard library)
+web/index.html    API status page (the dashboard itself is built by the frontend team)
 scripts/check_outputs.py   submission checker
 scripts/fetch_osm_snapshot.py   OSM roads as of a given date (run once, online)
 scripts/fetch_osm_places.py     OSM settlement points (run once, online)
@@ -411,4 +420,7 @@ The full commit history is public in this repository.
 ## Attribution
 
 Contains modified Copernicus Sentinel data [2020]. ESA WorldCover 2020 v100 (CC BY 4.0).
-EC JRC / Google Global Surface Water (Pekel et al., 2016). Road data © OpenStreetMap contributors (ODbL).
+EC JRC / Google Global Surface Water (Pekel et al., 2016). Road and place data © OpenStreetMap contributors (ODbL).
+Rainfall: NASA GPM IMERG V07.
+
+Code: MIT License (see [LICENSE](LICENSE)); data keep their own licenses.
