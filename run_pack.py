@@ -92,6 +92,14 @@ def main(argv: list[str] | None = None) -> int:
     base = baselines.run_baselines(pack, f)
     t = lap("sensitivity_baselines", t)
 
+    timeline = None
+    tl_dir = Path(__file__).resolve().parent / "data" / "timeline"
+    if (tl_dir / "timeline.json").exists():
+        # Context only: later Sentinel-1 passes from Earth Engine (scripts/fetch_flood_timeline.py).
+        from hydro import timeline as tl
+        timeline = tl.load(pack, flood.mask, tl_dir)
+        print("  timeline: " + ", ".join(f"{r.date} {r.flood_ha:,.0f} ha" for r in timeline[0].itertuples()))
+
     settlements = crossings = None
     if args.places and args.places.exists():
         # Optional, offline: OSM settlement points saved in data/ (scripts/fetch_osm_places.py).
@@ -120,6 +128,8 @@ def main(argv: list[str] | None = None) -> int:
             print("  sensitivity: skipped — ranges collapse to the frozen value (run without --skip-sensitivity)")
     info = report.write_all(args.out, pack, f, flood, polys, roads, by_class, crop_mask, val_table,
                             dev_table, prio, sens, base, diagnostics, timings)
+    if timeline is not None:
+        timeline[0].to_csv(args.out / "flood_timeline.csv", index=False)
     if settlements is not None:
         cols = ["name", "place", "status", "isolation_confidence", "reason", "road_nodes_within_500m", "osm_id"]
         sa = settlements[cols].assign(lat=settlements.geometry.y.round(6), lon=settlements.geometry.x.round(6))
@@ -131,7 +141,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.web:
         from hydro import webexport
         webexport.export(args.out / "web", pack, f, flood, polys, roads, by_class, val_table, prio, info,
-                         settlements=settlements, crossings=crossings)
+                         settlements=settlements, crossings=crossings, timeline=timeline)
         t = lap("web_export", t)
 
     timings["total"] = round(time.perf_counter() - t0, 2)

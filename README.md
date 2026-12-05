@@ -24,6 +24,7 @@ draw any area, or re-run the rule with other thresholds live.
 | Built-up land inside the footprint | 40.1 ha | extra, not in the template |
 | Roads on **OSM as of 2020-05-01** (date-matched check) | 39.44 km drivable · 45.50 km all | extra — see *Road data vs event date* |
 | Settlements whose every mapped drivable route crosses the footprint | **5 of 26** assessed | extra — see *Settlement access* |
+| Water by the same rule on 17 / 29 May | 3,021 ha / 1,417 ha | context — see *Flood recession* |
 | Permanent-water pixels counted as new flood | **0 ha** | 584 ha of reservoir drawdown excluded |
 
 **Sample check — 36 validation points:**
@@ -54,6 +55,75 @@ These counts describe the checked sample only. They are not an area-wide accurac
 | FL-001 | road | trunk road "Toshkent-Jizzax road", 0.08 km inside the flood, 52 % of the 500 m surroundings flooded; on every mapped route out of Yangi O'zbekiston |
 | FL-002 | mixed | same trunk road, 0.27 km inside the flood, built-up land nearby; on every mapped route out of Yangi O'zbekiston |
 | FL-003 | road | unclassified road, 0.60 km inside the flood, 82 % of surroundings flooded; on every mapped route out of **Baliqchi** (high isolation confidence) |
+
+### Settlement access — "check these first"
+
+For each OSM settlement inside the pilot boundary we ask: **does any mapped drivable road still lead
+out of the pilot area without crossing the flood footprint?** (`hydro/network.py`)
+
+- Graph of the pack's drivable roads: 3,795 nodes, 4,230 edges, vertices snapped at 1 m.
+- Destinations: the 33 points where drivable roads leave the pilot boundary (roads are clipped to
+  it), so villages near the edge are not falsely flagged.
+- A road edge counts as crossing the footprint if ≥ 20 m of it (2 pixels) lies inside the flood.
+- Control: without the flood, every road node used for a settlement must reach an exit; nodes that
+  cannot (topology gaps) are never used. 98.3 % of all nodes pass.
+
+| Settlement | Type | Isolation confidence | Why |
+|---|---|---|---|
+| Baliqchi | village | **high** | surrounded by the flood; still isolated if crossings shorter than 50 m are ignored |
+| Shodlik | town | medium | routes cross the footprint on the trunk road and local roads; some crossings are only 20–50 m |
+| Yangi O'zbekiston, Chinobod, Juvonsiyroq | village | medium | same cluster as Shodlik |
+
+21 settlements keep at least one route that avoids the footprint; 1 has no connected drivable road
+within 500 m and 25 lie outside the boundary (not assessed). The flooded crossings on those routes get
+a score bonus (+0.15 high, +0.10 medium) and two of them are guaranteed a slot in the priority list,
+so FL-003/FL-005 point at the roads out of Baliqchi.
+
+This is **indicative**: OSM roads post-date 2020, place points are approximate, and the result says
+nothing about whether a road was passable — only that every mapped route crosses the mapped footprint.
+Settlement points are an offline file in the repository (`data/osm_places_sardoba.geojson`, fetched
+once with `scripts/fetch_osm_places.py`); without it the priority list is computed from the pack alone.
+
+### Flood recession and independent reproduction (context)
+
+The pack holds one post-event image. Earth Engine lists every later Sentinel-1 pass, so we applied
+the **same rule** to them (`scripts/fetch_flood_timeline.py`): Sentinel-1 GRD sigma0 converted to
+gamma0 with the incidence angle, 5×5 boxcar, pre image from the same orbit, then the same offline
+masks (pilot boundary, permanent water, 0.5 ha MMU).
+
+| Date | Orbit | Water by the rule | Official 5 May pixels still wet | Note |
+|---|---|---:|---:|---|
+| 5 May | 151 desc. | 10,695.9 ha | 90.5 % (IoU 0.80) | **calibration**: different processing chain, same date |
+| 11 May | 71 asc. | 8,899.2 ha | 69.3 % | different geometry |
+| 17 May | 151 desc. | 3,021.1 ha | 24.2 % | same geometry as the official pair |
+| 29 May | 151 desc. | 1,417.3 ha | 8.2 % | same geometry |
+
+Two things follow. First, the rule is not tied to the pack's preprocessing: on the same date, a
+different chain (sigma0 from Earth Engine instead of the pack's RTC gamma0, boxcar instead of Lee)
+reproduces the official extent with 0.80 IoU (+3.5 % area). Second, most of the water drained within
+two weeks: three-quarters of the official footprint was dry again by 17 May. Orbit 49 (10 and
+22 May) covers only ~12 % of the pilot boundary and is left out. These maps are context layers; the
+official numbers come from the pack only.
+
+### Road data vs event date
+
+The pack's roads are a recent OSM extract (833 km inside the pilot boundary). We re-downloaded OSM
+**as it was on 1 May 2020** with an Overpass date query (`scripts/fetch_osm_snapshot.py`, same 15
+classes, same `is_drivable` rule, same clipping). A control run on today's OSM reproduces the pack
+(870 km vs 833 km; OSM has grown since the pack was prepared), so the extraction is consistent.
+
+| Same flood footprint over… | Road network | Drivable exposed | All roads exposed | of which `track` |
+|---|---:|---:|---:|---:|
+| Pack roads (official, current OSM) | 832.9 km | **31.89 km** | **75.39 km** | 39.28 km |
+| OSM on 2020-05-01 | 419.1 km | 39.44 km | 45.50 km | 1.70 km |
+
+The road network roughly doubled after the event. About 30 of the 39.3 km of exposed `track` did
+not exist in OSM in 2020, so the official all-roads total largely reflects mapping since the event.
+The drivable total goes the other way: of the 34.8 km exposed `unclassified` road in the 2020
+snapshot, 21.2 km are still `unclassified`, 5.5 km are now tagged `track` (not drivable) and 8.2 km
+were later deleted or redrawn under new IDs. Both totals depend on OSM mapping and
+tagging, which is why they are labelled *indicative*. The official template uses the pack roads so
+that teams stay comparable; the date-matched figures are in `outputs/road_exposure_osm_20200501.csv`.
 
 ---
 
@@ -267,6 +337,7 @@ What-if results are labelled as such and never overwrite `outputs/`. Full schema
 | `outputs/exposed_roads.gpkg` | road segments inside the footprint, EPSG:32642 |
 | `outputs/exposed_cropland.tif` | binary, EPSG:32642, 10 m (255 = outside AOI) |
 | `outputs/new_flood_mask.tif`, `flood_confidence.tif` | raster mask and confidence (1 uncertain, 2 medium, 3 high) |
+| `outputs/flood_timeline.csv` | water by the same rule on 5, 11, 17 and 29 May (context, Earth Engine) |
 | `outputs/settlement_access.csv`, `settlement_access_crossings.geojson` | status of each OSM settlement and the flooded crossings that isolate it |
 | `outputs/road_exposure_osm_20200501.csv` | exposed km by class: pack roads vs OSM on the breach date |
 | `outputs/sensitivity_*.csv`, `baseline_comparison.csv`, `dev_results.csv`, `extra_metrics.csv`, `run_info.json` | evidence behind the numbers |
@@ -287,6 +358,7 @@ hydro/
   baselines.py    single-date, undirected, Otsu
   priority.py     candidate scoring and diverse selection
   network.py      settlement access: road graph, boundary exits, isolating crossings
+  timeline.py     flood recession from later Sentinel-1 passes (context)
   report.py       template CSVs, GeoPackages, GeoTIFFs, run_info
   webexport.py    dashboard layers
   live.py         in-memory engine for the live API
@@ -296,6 +368,7 @@ scripts/check_outputs.py   submission checker
 scripts/fetch_osm_snapshot.py   OSM roads as of a given date (run once, online)
 scripts/fetch_osm_places.py     OSM settlement points (run once, online)
 scripts/fetch_event_context.py  Sentinel-1 pass list + GPM rainfall via Earth Engine (run once, online)
+scripts/fetch_flood_timeline.py same rule on later Sentinel-1 passes via Earth Engine (run once, online)
 tests/          unit tests on synthetic scenes (pytest)
 ```
 

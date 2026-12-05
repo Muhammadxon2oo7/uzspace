@@ -105,7 +105,7 @@ def _records(df: pd.DataFrame) -> list[dict]:
 
 
 def export(web_dir: Path, pack, f, flood, flood_polys, exposed_roads, by_class, val_table, priority, info: dict,
-           settlements=None, crossings=None) -> None:
+           settlements=None, crossings=None, timeline=None) -> None:
     web_dir = Path(web_dir)
     (web_dir / "layers").mkdir(parents=True, exist_ok=True)
     W = _Warper(pack)
@@ -135,6 +135,11 @@ def export(web_dir: Path, pack, f, flood, flood_polys, exposed_roads, by_class, 
         "reservoir_rise": (_solid(rise, COLORS["reservoir_rise"], 230), "Reservoir drawdown: backscatter ROSE > 3 dB inside permanent water — never counted"),
         "cropland_exposed": (_solid(crop, COLORS["cropland_exposed"], 210), "Potentially exposed cropland (WorldCover 2020 class 40)"),
     }
+    if timeline is not None:
+        for date, mask in timeline[1].items():
+            layers[f"timeline_{date.replace('-', '')}"] = (
+                _solid(W.warp(mask.astype("uint8"), True).astype(bool), COLORS["flood"]),
+                f"Context: water by the same rule on {date} (Earth Engine S1 GRD, not official)")
     for name, (rgba, _) in layers.items():
         _write_png(web_dir / "layers" / f"{name}.png", rgba)
 
@@ -200,6 +205,7 @@ def export(web_dir: Path, pack, f, flood, flood_polys, exposed_roads, by_class, 
                                 "note": "Same flood footprint over OpenStreetMap as it was on 2020-05-01 "
                                         "(Overpass attic query). Official totals use the pack roads."}
                                if "osm_20200501_all_km" in info["extra"] else None),
+        "timeline": (_records(timeline[0]) if timeline is not None else None),
         "settlement_access": ({
             "assessed": info["extra"]["network_places_assessed"],
             "potentially_isolated": info["extra"]["network_places_potentially_isolated"],

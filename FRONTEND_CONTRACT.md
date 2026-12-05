@@ -43,6 +43,7 @@ RGBA PNGs in Web Mercator (20 m), transparent outside data. All share `meta.imag
 | `reservoir_rise` | reservoir drawdown: backscatter **rose** inside permanent water — never counted | off |
 | `cropland_exposed` | cropland inside the flood footprint | off |
 | `dvv` | change post − pre VV: blue = drop, red = rise, ±8 dB | off |
+| `timeline_20200505`, `timeline_20200511`, `timeline_20200517`, `timeline_20200529` | water by the same rule on later dates (context, Earth Engine) | time slider |
 | `sar_pre_vv`, `sar_post_vv` | Sentinel-1 VV greyscale, −25…0 dB | before/after slider |
 
 MapLibre example:
@@ -92,6 +93,10 @@ Road numbers must always carry the word **indicative**. Show `flood_range_ha` ne
 the same footprint over OSM as it was on the breach date. Show it as a secondary line under the road
 cards, e.g. *"On 2020 OSM: 39.4 km drivable · 45.5 km all (network then 419 km vs 833 km now)"*.
 `roads_by_class.json` rows also carry `exposed_km_osm_20200501`.
+
+`timeline` (list or `null`): `[{date, relative_orbit, pre_date, flood_ha, official_still_flooded_pct,
+iou_with_official, nodata_in_aoi_pct, note}]` — drive a date slider over the `timeline_*` layers and
+label it *"context — not official"*. The 5 May row is the calibration against the official map.
 
 `settlement_access` (object or `null`): `{assessed, potentially_isolated, names[], note}` — show as a card
 *"5 settlements: every mapped route out crosses the flood — check first"* and style

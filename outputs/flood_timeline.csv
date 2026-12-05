@@ -1,0 +1,5 @@
+date,relative_orbit,pre_date,flood_ha,official_still_flooded_pct,iou_with_official,nodata_in_aoi_pct,note
+2020-05-05,151,2020-04-23,10695.9,90.5,0.8,0.0,calibration: same date as the official map
+2020-05-11,71,2020-04-29,8899.2,69.3,0.59,0.0,different orbit/geometry (ascending)
+2020-05-17,151,2020-04-23,3021.1,24.2,0.23,0.0,same orbit as the official pair
+2020-05-29,151,2020-04-23,1417.3,8.2,0.08,0.0,same orbit as the official pair

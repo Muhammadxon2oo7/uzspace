@@ -84,6 +84,26 @@
       "id": "cropland_exposed",
       "url": "layers/cropland_exposed.png",
       "description": "Potentially exposed cropland (WorldCover 2020 class 40)"
+    },
+    {
+      "id": "timeline_20200505",
+      "url": "layers/timeline_20200505.png",
+      "description": "Context: water by the same rule on 2020-05-05 (Earth Engine S1 GRD, not official)"
+    },
+    {
+      "id": "timeline_20200511",
+      "url": "layers/timeline_20200511.png",
+      "description": "Context: water by the same rule on 2020-05-11 (Earth Engine S1 GRD, not official)"
+    },
+    {
+      "id": "timeline_20200517",
+      "url": "layers/timeline_20200517.png",
+      "description": "Context: water by the same rule on 2020-05-17 (Earth Engine S1 GRD, not official)"
+    },
+    {
+      "id": "timeline_20200529",
+      "url": "layers/timeline_20200529.png",
+      "description": "Context: water by the same rule on 2020-05-29 (Earth Engine S1 GRD, not official)"
     }
   ],
   "vectors": {

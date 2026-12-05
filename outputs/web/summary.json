@@ -30,6 +30,48 @@
     "pack_network_km": 832.94,
     "note": "Same flood footprint over OpenStreetMap as it was on 2020-05-01 (Overpass attic query). Official totals use the pack roads."
   },
+  "timeline": [
+    {
+      "date": "2020-05-05",
+      "relative_orbit": 151,
+      "pre_date": "2020-04-23",
+      "flood_ha": 10695.9,
+      "official_still_flooded_pct": 90.5,
+      "iou_with_official": 0.8,
+      "nodata_in_aoi_pct": 0.0,
+      "note": "calibration: same date as the official map"
+    },
+    {
+      "date": "2020-05-11",
+      "relative_orbit": 71,
+      "pre_date": "2020-04-29",
+      "flood_ha": 8899.2,
+      "official_still_flooded_pct": 69.3,
+      "iou_with_official": 0.59,
+      "nodata_in_aoi_pct": 0.0,
+      "note": "different orbit/geometry (ascending)"
+    },
+    {
+      "date": "2020-05-17",
+      "relative_orbit": 151,
+      "pre_date": "2020-04-23",
+      "flood_ha": 3021.1,
+      "official_still_flooded_pct": 24.2,
+      "iou_with_official": 0.23,
+      "nodata_in_aoi_pct": 0.0,
+      "note": "same orbit as the official pair"
+    },
+    {
+      "date": "2020-05-29",
+      "relative_orbit": 151,
+      "pre_date": "2020-04-23",
+      "flood_ha": 1417.3,
+      "official_still_flooded_pct": 8.2,
+      "iou_with_official": 0.08,
+      "nodata_in_aoi_pct": 0.0,
+      "note": "same orbit as the official pair"
+    }
+  ],
   "settlement_access": {
     "assessed": 26,
     "potentially_isolated": 5,
