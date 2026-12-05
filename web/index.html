@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hydrolitics API — Sardoba flood impact</title>
+<style>
+  :root { color-scheme: light dark; --b: #1e88e5; --m: #6b7280; }
+  body { font: 15px/1.5 system-ui, sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; }
+  h1 { margin: 0 0 .2rem; font-size: 1.6rem; } .sub { color: var(--m); margin: 0 0 1.5rem; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: .8rem; }
+  .card { border: 1px solid #8884; border-radius: 10px; padding: .8rem 1rem; }
+  .card b { display: block; font-size: 1.5rem; color: var(--b); } .card span { color: var(--m); font-size: .85rem; }
+  table { border-collapse: collapse; width: 100%; margin: .5rem 0 1rem; } td, th { text-align: left; padding: .35rem .5rem; border-bottom: 1px solid #8883; }
+  code { background: #8882; padding: .05rem .3rem; border-radius: 4px; } .note { color: var(--m); font-size: .85rem; }
+  .ok { color: #16a34a; } .bad { color: #dc2626; }
+</style>
+</head>
+<body>
+<h1>Hydrolitics — Sardoba flood impact API</h1>
+<p class="sub">Sentinel-1 change detection · Sardoba Dam breach, 1 May 2020 · pre 23 Apr / post 5 May 2020 · EPSG:32642
+  · status: <span id="status">checking…</span></p>
+
+<div class="cards" id="cards"></div>
+<p class="note" id="interp"></p>
+
+<h2>Live endpoints</h2>
+<table>
+  <tr><th>Endpoint</th><th>What it returns</th></tr>
+  <tr><td><code>GET /api/health</code></td><td>status, frozen parameters, image corners</td></tr>
+  <tr><td><code>GET /api/point?lat=40.6075&amp;lon=68.5333</code></td><td>evidence for one pixel: dB values, each rule check, confidence, verdict</td></tr>
+  <tr><td><code>POST /api/aoi</code></td><td>the four numbers for any GeoJSON polygon (EPSG:4326)</td></tr>
+  <tr><td><code>POST /api/run</code></td><td>what-if re-run with other thresholds (never changes the official results)</td></tr>
+  <tr><td><code>GET /data/meta.json</code></td><td>map layers, vectors and image corners for the dashboard</td></tr>
+</table>
+
+<h2>Downloads</h2>
+<p>
+  <a href="/api/export/priority.csv">priority.csv</a> ·
+  <a href="/api/export/priority.geojson">priority.geojson</a> ·
+  <a href="/api/export/summary.csv">summary.csv</a> ·
+  <a href="/api/export/validation.csv">validation.csv</a> ·
+  <a href="/api/export/roads_by_class.csv">roads_by_class.csv</a> ·
+  <a href="/api/export/flood.geojson">flood.geojson</a>
+</p>
+
+<p class="note">Contains modified Copernicus Sentinel data [2020]. ESA WorldCover 2020 (CC BY 4.0). EC JRC / Google Global
+  Surface Water. Road and place data © OpenStreetMap contributors (ODbL).</p>
+
+<script>
+const fmt = (v, d = 1) => Number(v).toLocaleString('en-US', { maximumFractionDigits: d, minimumFractionDigits: d });
+fetch('/api/health').then(r => r.json()).then(h => {
+  const s = document.getElementById('status');
+  s.textContent = h.live ? 'live API online' : 'static files only'; s.className = h.live ? 'ok' : 'bad';
+}).catch(() => { const s = document.getElementById('status'); s.textContent = 'offline'; s.className = 'bad'; });
+fetch('/data/summary.json').then(r => r.json()).then(s => {
+  const c = s.sample_check, sa = s.settlement_access;
+  const cards = [
+    ['Likely newly flooded area', fmt(s.flood_ha) + ' ha', 'range ' + s.flood_range_ha.replace('-', '–') + ' ha'],
+    ['Potentially exposed cropland', fmt(s.cropland_ha) + ' ha', 'ESA WorldCover 2020'],
+    ['Potentially exposed drivable roads', fmt(s.drivable_roads_km, 2) + ' km', s.roads_label],
+    ['Potentially exposed roads, all classes', fmt(s.all_roads_km, 2) + ' km', s.roads_label],
+    ['36-point sample check', `${c['Correctly detected flooding']} / ${c['False positives']} / ${c['Missed flooding']} / ${c['Correctly non-flooded']} / ${c['Uncertain cases']}`,
+     'correct / false pos. / missed / non-flooded / uncertain'],
+  ];
+  if (sa) cards.push(['Settlements to check first', sa.potentially_isolated + ' of ' + sa.assessed, 'every mapped route crosses the footprint']);
+  document.getElementById('cards').innerHTML = cards.map(([t, v, n]) =>
+    `<div class="card"><span>${t}</span><b>${v}</b><span>${n}</span></div>`).join('');
+  document.getElementById('interp').textContent = s.interpretation;
+});
+</script>
+</body>
+</html>

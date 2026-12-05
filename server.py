@@ -148,6 +148,10 @@ class Handler(SimpleHTTPRequestHandler):
             traceback.print_exc()
             return self._json({"error": "internal error"}, HTTPStatus.INTERNAL_SERVER_ERROR)
 
+    def list_directory(self, path):  # never expose directory listings
+        self._json({"error": "not found"}, HTTPStatus.NOT_FOUND)
+        return None
+
     def log_message(self, fmt, *args):
         if args and "/api/" in str(args[0]):
             sys.stderr.write("  %s\n" % (fmt % args))
