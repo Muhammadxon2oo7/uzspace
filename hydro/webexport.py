@@ -1,0 +1,238 @@
+"""Export web-ready layers for the dashboard (see FRONTEND_CONTRACT.md).
+
+Rasters are warped to Web Mercator (EPSG:3857) and saved as RGBA PNGs, so a MapLibre/
+Leaflet image overlay with the four lon/lat corners from meta.json lines up exactly.
+Vectors are written as GeoJSON in EPSG:4326 (RFC 7946). Nothing here is recomputed —
+everything comes from the same pipeline objects that produced outputs/.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import geopandas as gpd
+import numpy as np
+import pandas as pd
+import rasterio
+from rasterio.transform import array_bounds
+from rasterio.warp import Resampling, calculate_default_transform, reproject, transform_bounds
+
+from .config import CRS_ANALYSIS, CRS_LATLON, EVENT, HA_PER_PIXEL, PARAMS
+from .flood import CONF_HIGH, CONF_MEDIUM, CONF_UNCERTAIN
+
+WEB_CRS = "EPSG:3857"
+WEB_RES_M = 20.0  # display resolution in Web Mercator metres (~15 m on the ground at 40° N)
+
+COLORS = {
+    "flood": (30, 136, 229),
+    "permanent_water": (13, 42, 99),
+    "reservoir_rise": (255, 152, 0),
+    "cropland_exposed": (255, 214, 0),
+    CONF_HIGH: (0, 200, 83),
+    CONF_MEDIUM: (255, 193, 7),
+    CONF_UNCERTAIN: (229, 57, 53),
+}
+
+
+class _Warper:
+    def __init__(self, pack):
+        self.src_transform = pack.transform
+        self.src_shape = pack.shape
+        h, w = pack.shape
+        left, bottom, right, top = array_bounds(h, w, pack.transform)
+        self.dst_transform, self.width, self.height = calculate_default_transform(
+            CRS_ANALYSIS, WEB_CRS, w, h, left, bottom, right, top, resolution=WEB_RES_M)
+        wb = array_bounds(self.height, self.width, self.dst_transform)
+        west, south, east, north = transform_bounds(WEB_CRS, CRS_LATLON, *wb)
+        # MapLibre image source order: top-left, top-right, bottom-right, bottom-left.
+        self.corners = [[west, north], [east, north], [east, south], [west, south]]
+        self.bounds = [west, south, east, north]
+
+    def warp(self, arr: np.ndarray, categorical: bool, nodata=np.nan) -> np.ndarray:
+        dtype = "float32" if not categorical else "uint8"
+        dst = np.full((self.height, self.width), nodata if not categorical else 0, dtype=dtype)
+        reproject(arr.astype(dtype), dst, src_transform=self.src_transform, src_crs=CRS_ANALYSIS,
+                  dst_transform=self.dst_transform, dst_crs=WEB_CRS,
+                  resampling=Resampling.nearest if categorical else Resampling.bilinear,
+                  src_nodata=None if categorical else np.nan, dst_nodata=None if categorical else np.nan)
+        return dst
+
+
+def _write_png(path: Path, rgba: np.ndarray) -> None:
+    h, w, _ = rgba.shape
+    with rasterio.open(path, "w", driver="PNG", width=w, height=h, count=4, dtype="uint8") as dst:
+        for i in range(4):
+            dst.write(rgba[:, :, i], i + 1)
+    aux = path.with_suffix(path.suffix + ".aux.xml")
+    aux.unlink(missing_ok=True)
+
+
+def _gray(db: np.ndarray, lo: float, hi: float, alpha: np.ndarray) -> np.ndarray:
+    v = np.clip((np.nan_to_num(db, nan=lo) - lo) / (hi - lo), 0, 1)
+    g = (v * 255).astype("uint8")
+    return np.dstack([g, g, g, np.where(alpha & ~np.isnan(db), 255, 0).astype("uint8")])
+
+
+def _diverging(d: np.ndarray, lim: float, alpha: np.ndarray) -> np.ndarray:
+    """Blue = decrease (possible new water), red = increase."""
+    x = np.clip(np.nan_to_num(d) / lim, -1, 1)
+    x = np.round(x * 16) / 16  # 33 colour steps: visually identical, ~5x smaller PNG
+    r = np.where(x > 0, 255, (255 * (1 + x))).astype("uint8")
+    b = np.where(x < 0, 255, (255 * (1 - x))).astype("uint8")
+    g = (255 * (1 - np.abs(x))).astype("uint8")
+    a = np.where(alpha & ~np.isnan(d), (60 + 195 * np.abs(x)).astype("uint8"), 0).astype("uint8")
+    return np.dstack([r, g, b, a])
+
+
+def _solid(mask: np.ndarray, color: tuple, a: int = 200) -> np.ndarray:
+    out = np.zeros(mask.shape + (4,), np.uint8)
+    out[mask] = (*color, a)
+    return out
+
+
+def _gj(gdf: gpd.GeoDataFrame, path: Path, simplify_m: float | None = None, precision: int = 6) -> None:
+    g = gdf.copy()
+    if simplify_m and g.crs and g.crs.to_epsg() == 32642:
+        g["geometry"] = g.geometry.simplify(simplify_m, preserve_topology=True)
+    g = g.to_crs(CRS_LATLON)
+    path.unlink(missing_ok=True)
+    g.to_file(path, driver="GeoJSON", COORDINATE_PRECISION=precision)
+
+
+def _records(df: pd.DataFrame) -> list[dict]:
+    return json.loads(df.to_json(orient="records"))
+
+
+def export(web_dir: Path, pack, f, flood, flood_polys, exposed_roads, by_class, val_table, priority, info: dict) -> None:
+    web_dir = Path(web_dir)
+    (web_dir / "layers").mkdir(parents=True, exist_ok=True)
+    W = _Warper(pack)
+    aoi = W.warp(pack.aoi_mask.astype("uint8"), True).astype(bool)
+    full = np.ones((W.height, W.width), bool)
+
+    pre_vv, post_vv = W.warp(f.pre_vv, False), W.warp(f.post_vv, False)
+    dvv = post_vv - pre_vv
+    pw = W.warp(pack.permanent_water.astype("uint8"), True).astype(bool)
+    fm = W.warp(flood.mask.astype("uint8"), True).astype(bool)
+    conf = W.warp(flood.confidence, True)
+    with np.errstate(invalid="ignore"):
+        rise = W.warp(((f.dvv > PARAMS.reservoir_rise_db) & pack.permanent_water & pack.aoi_mask).astype("uint8"), True).astype(bool)
+    crop = W.warp((flood.mask & pack.cropland).astype("uint8"), True).astype(bool)
+
+    conf_rgba = np.zeros(conf.shape + (4,), np.uint8)
+    for code in (CONF_HIGH, CONF_MEDIUM, CONF_UNCERTAIN):
+        conf_rgba[conf == code] = (*COLORS[code], 210)
+
+    layers = {
+        "sar_pre_vv": (_gray(pre_vv, -25, 0, full), f"Sentinel-1 VV before ({EVENT['pre']['date']}), Lee 5x5, -25..0 dB"),
+        "sar_post_vv": (_gray(post_vv, -25, 0, full), f"Sentinel-1 VV after ({EVENT['post']['date']}), Lee 5x5, -25..0 dB"),
+        "dvv": (_diverging(dvv, 8, aoi), "Change post - pre VV: blue = drop (water), red = rise; +/-8 dB"),
+        "flood": (_solid(fm, COLORS["flood"]), "Likely new flooding (final mask)"),
+        "permanent_water": (_solid(pw & aoi, COLORS["permanent_water"], 220), "Permanent water (JRC >= 80 % or WorldCover 80) — excluded"),
+        "confidence": (conf_rgba, "Flood confidence: green high (VV+VH), amber medium (VV only), red near threshold"),
+        "reservoir_rise": (_solid(rise, COLORS["reservoir_rise"], 230), "Reservoir drawdown: backscatter ROSE > 3 dB inside permanent water — never counted"),
+        "cropland_exposed": (_solid(crop, COLORS["cropland_exposed"], 210), "Potentially exposed cropland (WorldCover 2020 class 40)"),
+    }
+    for name, (rgba, _) in layers.items():
+        _write_png(web_dir / "layers" / f"{name}.png", rgba)
+
+    # ---- vectors -----------------------------------------------------------------
+    _gj(pack.aoi[["geometry"]], web_dir / "aoi.geojson")
+    _gj(flood_polys, web_dir / "flood.geojson", simplify_m=5)
+    roads = exposed_roads.copy()
+    roads["exposed_km"] = roads["exposed_km"].round(3)
+    _gj(roads[["osm_id", "highway", "is_drivable", "name", "exposed_km", "geometry"]], web_dir / "roads_exposed.geojson")
+    allr = pack.roads[["osm_id", "highway", "is_drivable", "name", "geometry"]]
+    _gj(allr, web_dir / "roads_all.geojson", simplify_m=2)
+    (web_dir / "priority.geojson").unlink(missing_ok=True)
+    priority.to_file(web_dir / "priority.geojson", driver="GeoJSON")
+    vt = val_table.copy()
+    _gj(gpd.GeoDataFrame(vt, geometry=gpd.points_from_xy(vt.lon, vt.lat), crs=CRS_LATLON).to_crs(CRS_ANALYSIS),
+        web_dir / "validation.geojson")
+
+    # ---- JSON documents ---------------------------------------------------------------
+    s = info["summary"]
+    meta = {
+        "title": "Hydrolitics — Sardoba flood impact",
+        "event": EVENT,
+        "crs_analysis": CRS_ANALYSIS,
+        "bounds": W.bounds,
+        "center": [(W.bounds[0] + W.bounds[2]) / 2, (W.bounds[1] + W.bounds[3]) / 2],
+        "image_corners": W.corners,
+        "layers": [{"id": k, "url": f"layers/{k}.png", "description": d} for k, (_, d) in layers.items()],
+        "vectors": {k: f"{k}.geojson" for k in ("aoi", "flood", "roads_exposed", "roads_all", "priority", "validation")},
+        "params": PARAMS.to_dict(),
+        "generated_by": "run_pack.py --web",
+    }
+    summary = {
+        "flood_ha": s["likely_newly_flooded_area"],
+        "cropland_ha": s["potentially_exposed_cropland"],
+        "drivable_roads_km": s["potentially_exposed_drivable_roads"],
+        "all_roads_km": s["potentially_exposed_all_roads"],
+        "roads_label": "indicative",
+        "flood_range_ha": info["extra"]["flood_area_range_post_vv_pm1db_ha"],
+        "builtup_in_flood_ha": info["extra"]["builtup_in_flood_ha"],
+        "aoi_ha": info["extra"]["aoi_ha"],
+        "sample_check": {
+            "Correctly detected flooding": s["diag_correctly_detected_flooding"],
+            "False positives": s["diag_false_positives"],
+            "Missed flooding": s["diag_missed_flooding"],
+            "Correctly non-flooded": s["diag_correctly_non_flooded"],
+            "Uncertain cases": s["diag_uncertain_cases"],
+            "note": "36-point sample check — describes the sample only, not area-wide accuracy",
+        },
+        "diagnostics": {k: info["extra"][k] for k in (
+            "rise_in_permanent_water_ha", "undirected_rule_total_ha", "vh_agreement_pct",
+            "flood_high_ha", "flood_medium_ha", "flood_uncertain_ha") if k in info["extra"]},
+        "interpretation": "Assets inside the mapped flood footprint are potentially exposed. This does not "
+                          "establish confirmed damage, road closure, or the presence of people.",
+    }
+    rbc = by_class.copy()
+    rbc["is_drivable"] = rbc["is_drivable"].astype(bool)
+
+    out_dir = web_dir.parent
+    def _csv(name):
+        p = out_dir / name
+        return _records(pd.read_csv(p)) if p.exists() else []
+
+    method = {
+        "rule": "dVV = post_VV - pre_VV (Lee 5x5, dB);  flood = dVV < -3 dB AND post_VV < -15 dB;  "
+                "exclude permanent water; keep patches >= 0.5 ha",
+        "why_directional": "Open water reflects radar away, so new water is a backscatter DROP. The breached reservoir "
+                           "drained; its exposed margins show a RISE. Counting only decreases and masking permanent water "
+                           "keeps reservoir drawdown out of the flood total.",
+        "params": PARAMS.to_dict(),
+        "honesty": "Ten development points cannot discriminate between neighbouring threshold settings (6 of 9 cells "
+                   "score 8/9). The final choice rests on physical reasoning and conservatism; the full area range is "
+                   "reported. The 36 validation points were never used to choose parameters.",
+        "sensitivity": {k: _csv(f"sensitivity_{k}.csv") for k in ("thresholds", "filter", "mmu")},
+        "baselines": _csv("baseline_comparison.csv"),
+        "independence": info["independence"],
+    }
+    data_context = {
+        "rows": [
+            {"layer": "Sentinel-1 pre", "date": EVENT["pre"]["acquired_utc"], "id": EVENT["pre"]["scene_id"],
+             "matches_event": "yes (8 days before)", "gaps": "NoData 0 %"},
+            {"layer": "Sentinel-1 post", "date": EVENT["post"]["acquired_utc"], "id": EVENT["post"]["scene_id"],
+             "matches_event": "4 days after breach — not peak extent", "gaps": "NoData 0 %"},
+            {"layer": "Permanent water", "date": "JRC GSW 2020 + ESA WorldCover 2020", "id": "permanent_water_mask.tif",
+             "matches_event": "yes", "gaps": "JRC alone misses the recently filled Sardoba reservoir; WorldCover added"},
+            {"layer": "Cropland", "date": "ESA WorldCover 2020 v100", "id": "cropland_mask_2020.tif",
+             "matches_event": "yes (same year)", "gaps": "10 m classification errors possible"},
+            {"layer": "Roads", "date": "OpenStreetMap (current)", "id": "osm_roads.gpkg",
+             "matches_event": "no — post-dates May 2020, totals INDICATIVE", "gaps": "rural tracks may be incomplete"},
+            {"layer": "Validation reference", "date": "Sentinel-2 L2A 2020-04-19 / 2020-05-04", "id": "validation_points.csv",
+             "matches_event": "1 day before the SAR pass", "gaps": "post scene 88.7 % clear in AOI; labels not expert-verified"},
+        ],
+        "independence": info["independence"],
+        "attribution": [
+            "Contains modified Copernicus Sentinel data [2020]",
+            "ESA WorldCover 2020 (CC BY 4.0)",
+            "EC JRC / Google Global Surface Water",
+            "© OpenStreetMap contributors (ODbL)",
+        ],
+    }
+    for name, obj in {"meta": meta, "summary": summary, "roads_by_class": _records(rbc),
+                      "method": method, "data_context": data_context}.items():
+        (web_dir / f"{name}.json").write_text(json.dumps(obj, indent=2, ensure_ascii=False, default=str))
