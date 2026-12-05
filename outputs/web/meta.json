@@ -1,0 +1,109 @@
+{
+  "title": "Hydrolitics — Sardoba flood impact",
+  "event": {
+    "name": "Sardoba Dam Breach, Syrdarya Region, Uzbekistan",
+    "breach_date": "2020-05-01",
+    "pre": {
+      "scene_id": "S1A_IW_GRDH_1SDV_20200423T012955_20200423T013020_032248_03BAF3_rtc",
+      "acquired_utc": "2020-04-23T01:30:08Z",
+      "date": "2020-04-23"
+    },
+    "post": {
+      "scene_id": "S1A_IW_GRDH_1SDV_20200505T012956_20200505T013021_032423_03C11E_rtc",
+      "acquired_utc": "2020-05-05T01:30:08Z",
+      "date": "2020-05-05"
+    },
+    "orbit": "Sentinel-1A, relative orbit 151, descending, IW GRD gamma0 RTC (dB)"
+  },
+  "crs_analysis": "EPSG:32642",
+  "bounds": [
+    68.21686474148387,
+    40.347979884378525,
+    68.5619974736426,
+    40.62182104510242
+  ],
+  "center": [
+    68.38943110756324,
+    40.48490046474048
+  ],
+  "image_corners": [
+    [
+      68.21686474148387,
+      40.62182104510242
+    ],
+    [
+      68.5619974736426,
+      40.62182104510242
+    ],
+    [
+      68.5619974736426,
+      40.347979884378525
+    ],
+    [
+      68.21686474148387,
+      40.347979884378525
+    ]
+  ],
+  "layers": [
+    {
+      "id": "sar_pre_vv",
+      "url": "layers/sar_pre_vv.png",
+      "description": "Sentinel-1 VV before (2020-04-23), Lee 5x5, -25..0 dB"
+    },
+    {
+      "id": "sar_post_vv",
+      "url": "layers/sar_post_vv.png",
+      "description": "Sentinel-1 VV after (2020-05-05), Lee 5x5, -25..0 dB"
+    },
+    {
+      "id": "dvv",
+      "url": "layers/dvv.png",
+      "description": "Change post - pre VV: blue = drop (water), red = rise; +/-8 dB"
+    },
+    {
+      "id": "flood",
+      "url": "layers/flood.png",
+      "description": "Likely new flooding (final mask)"
+    },
+    {
+      "id": "permanent_water",
+      "url": "layers/permanent_water.png",
+      "description": "Permanent water (JRC >= 80 % or WorldCover 80) — excluded"
+    },
+    {
+      "id": "confidence",
+      "url": "layers/confidence.png",
+      "description": "Flood confidence: green high (VV+VH), amber medium (VV only), red near threshold"
+    },
+    {
+      "id": "reservoir_rise",
+      "url": "layers/reservoir_rise.png",
+      "description": "Reservoir drawdown: backscatter ROSE > 3 dB inside permanent water — never counted"
+    },
+    {
+      "id": "cropland_exposed",
+      "url": "layers/cropland_exposed.png",
+      "description": "Potentially exposed cropland (WorldCover 2020 class 40)"
+    }
+  ],
+  "vectors": {
+    "aoi": "aoi.geojson",
+    "flood": "flood.geojson",
+    "roads_exposed": "roads_exposed.geojson",
+    "roads_all": "roads_all.geojson",
+    "priority": "priority.geojson",
+    "validation": "validation.geojson"
+  },
+  "params": {
+    "lee_size": 5,
+    "enl": 4.4,
+    "dvv_drop_db": -3.0,
+    "post_vv_water_db": -15.0,
+    "dvh_drop_db": -3.0,
+    "uncertain_margin_db": 0.5,
+    "mmu_px": 50,
+    "connectivity": 8,
+    "reservoir_rise_db": 3.0
+  },
+  "generated_by": "run_pack.py --web"
+}

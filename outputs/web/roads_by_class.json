@@ -1,0 +1,107 @@
+[
+  {
+    "highway": "unclassified",
+    "is_drivable": true,
+    "exposed_km": 24.096,
+    "total_km": 129.914,
+    "exposed_pct": 18.55
+  },
+  {
+    "highway": "residential",
+    "is_drivable": true,
+    "exposed_km": 4.738,
+    "total_km": 149.597,
+    "exposed_pct": 3.17
+  },
+  {
+    "highway": "trunk",
+    "is_drivable": true,
+    "exposed_km": 1.798,
+    "total_km": 77.72,
+    "exposed_pct": 2.31
+  },
+  {
+    "highway": "secondary",
+    "is_drivable": true,
+    "exposed_km": 0.968,
+    "total_km": 92.767,
+    "exposed_pct": 1.04
+  },
+  {
+    "highway": "living_street",
+    "is_drivable": true,
+    "exposed_km": 0.152,
+    "total_km": 62.943,
+    "exposed_pct": 0.24
+  },
+  {
+    "highway": "tertiary",
+    "is_drivable": true,
+    "exposed_km": 0.124,
+    "total_km": 30.558,
+    "exposed_pct": 0.4
+  },
+  {
+    "highway": "trunk_link",
+    "is_drivable": true,
+    "exposed_km": 0.01,
+    "total_km": 0.75,
+    "exposed_pct": 1.39
+  },
+  {
+    "highway": "primary",
+    "is_drivable": true,
+    "exposed_km": 0.0,
+    "total_km": 19.242,
+    "exposed_pct": 0.0
+  },
+  {
+    "highway": "primary_link",
+    "is_drivable": true,
+    "exposed_km": 0.0,
+    "total_km": 0.019,
+    "exposed_pct": 0.0
+  },
+  {
+    "highway": "secondary_link",
+    "is_drivable": true,
+    "exposed_km": 0.0,
+    "total_km": 0.072,
+    "exposed_pct": 0.0
+  },
+  {
+    "highway": "track",
+    "is_drivable": false,
+    "exposed_km": 39.277,
+    "total_km": 165.216,
+    "exposed_pct": 23.77
+  },
+  {
+    "highway": "service",
+    "is_drivable": false,
+    "exposed_km": 3.872,
+    "total_km": 97.097,
+    "exposed_pct": 3.99
+  },
+  {
+    "highway": "path",
+    "is_drivable": false,
+    "exposed_km": 0.349,
+    "total_km": 1.925,
+    "exposed_pct": 18.14
+  },
+  {
+    "highway": "footway",
+    "is_drivable": false,
+    "exposed_km": 0.002,
+    "total_km": 4.976,
+    "exposed_pct": 0.04
+  },
+  {
+    "highway": "construction",
+    "is_drivable": false,
+    "exposed_km": 0.0,
+    "total_km": 0.147,
+    "exposed_pct": 0.0
+  }
+]

@@ -1,0 +1,27 @@
+{
+  "flood_ha": 10339.1,
+  "cropland_ha": 5376.8,
+  "drivable_roads_km": 31.89,
+  "all_roads_km": 75.39,
+  "roads_label": "indicative",
+  "flood_range_ha": "10339.1-10339.1",
+  "builtup_in_flood_ha": 40.1,
+  "aoi_ha": 87612.5,
+  "sample_check": {
+    "Correctly detected flooding": 10,
+    "False positives": 0,
+    "Missed flooding": 4,
+    "Correctly non-flooded": 14,
+    "Uncertain cases": 8,
+    "note": "36-point sample check — describes the sample only, not area-wide accuracy"
+  },
+  "diagnostics": {
+    "rise_in_permanent_water_ha": 584.1,
+    "undirected_rule_total_ha": 34707.7,
+    "vh_agreement_pct": 78.2,
+    "flood_high_ha": 8089.5,
+    "flood_medium_ha": 1461.0,
+    "flood_uncertain_ha": 788.6
+  },
+  "interpretation": "Assets inside the mapped flood footprint are potentially exposed. This does not establish confirmed damage, road closure, or the presence of people."
+}

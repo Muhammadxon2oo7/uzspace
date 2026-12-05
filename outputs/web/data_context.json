@@ -1,0 +1,53 @@
+{
+  "rows": [
+    {
+      "layer": "Sentinel-1 pre",
+      "date": "2020-04-23T01:30:08Z",
+      "id": "S1A_IW_GRDH_1SDV_20200423T012955_20200423T013020_032248_03BAF3_rtc",
+      "matches_event": "yes (8 days before)",
+      "gaps": "NoData 0 %"
+    },
+    {
+      "layer": "Sentinel-1 post",
+      "date": "2020-05-05T01:30:08Z",
+      "id": "S1A_IW_GRDH_1SDV_20200505T012956_20200505T013021_032423_03C11E_rtc",
+      "matches_event": "4 days after breach — not peak extent",
+      "gaps": "NoData 0 %"
+    },
+    {
+      "layer": "Permanent water",
+      "date": "JRC GSW 2020 + ESA WorldCover 2020",
+      "id": "permanent_water_mask.tif",
+      "matches_event": "yes",
+      "gaps": "JRC alone misses the recently filled Sardoba reservoir; WorldCover added"
+    },
+    {
+      "layer": "Cropland",
+      "date": "ESA WorldCover 2020 v100",
+      "id": "cropland_mask_2020.tif",
+      "matches_event": "yes (same year)",
+      "gaps": "10 m classification errors possible"
+    },
+    {
+      "layer": "Roads",
+      "date": "OpenStreetMap (current)",
+      "id": "osm_roads.gpkg",
+      "matches_event": "no — post-dates May 2020, totals INDICATIVE",
+      "gaps": "rural tracks may be incomplete"
+    },
+    {
+      "layer": "Validation reference",
+      "date": "Sentinel-2 L2A 2020-04-19 / 2020-05-04",
+      "id": "validation_points.csv",
+      "matches_event": "1 day before the SAR pass",
+      "gaps": "post scene 88.7 % clear in AOI; labels not expert-verified"
+    }
+  ],
+  "independence": "Detection uses Sentinel-1 only. Sentinel-2 (2020-04-19, 2020-05-04) is not used, so the 36-point sample check is independent of the method.",
+  "attribution": [
+    "Contains modified Copernicus Sentinel data [2020]",
+    "ESA WorldCover 2020 (CC BY 4.0)",
+    "EC JRC / Google Global Surface Water",
+    "© OpenStreetMap contributors (ODbL)"
+  ]
+}

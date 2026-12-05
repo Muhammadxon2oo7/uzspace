@@ -1,0 +1,132 @@
+{
+  "rule": "dVV = post_VV - pre_VV (Lee 5x5, dB);  flood = dVV < -3 dB AND post_VV < -15 dB;  exclude permanent water; keep patches >= 0.5 ha",
+  "why_directional": "Open water reflects radar away, so new water is a backscatter DROP. The breached reservoir drained; its exposed margins show a RISE. Counting only decreases and masking permanent water keeps reservoir drawdown out of the flood total.",
+  "params": {
+    "lee_size": 5,
+    "enl": 4.4,
+    "dvv_drop_db": -3.0,
+    "post_vv_water_db": -15.0,
+    "dvh_drop_db": -3.0,
+    "uncertain_margin_db": 0.5,
+    "mmu_px": 50,
+    "connectivity": 8,
+    "reservoir_rise_db": 3.0
+  },
+  "honesty": "Ten development points cannot discriminate between neighbouring threshold settings (6 of 9 cells score 8/9). The final choice rests on physical reasoning and conservatism; the full area range is reported. The 36 validation points were never used to choose parameters.",
+  "sensitivity": {
+    "thresholds": [
+      {
+        "dvv_drop_db": -3.0,
+        "flood_ha": 10339.1
+      }
+    ],
+    "filter": [
+      {
+        "lee_size": 3,
+        "dev_correct": 7,
+        "dev_total": 9,
+        "flood_ha": 10169.7,
+        "frozen": false
+      },
+      {
+        "lee_size": 5,
+        "dev_correct": 8,
+        "dev_total": 9,
+        "flood_ha": 10339.1,
+        "frozen": true
+      },
+      {
+        "lee_size": 7,
+        "dev_correct": 8,
+        "dev_total": 9,
+        "flood_ha": 10315.9,
+        "frozen": false
+      }
+    ],
+    "mmu": [
+      {
+        "mmu_px": 0,
+        "dev_correct": 8,
+        "dev_total": 9,
+        "flood_ha": 10527.1,
+        "frozen": false,
+        "mmu_ha": 0.0
+      },
+      {
+        "mmu_px": 20,
+        "dev_correct": 8,
+        "dev_total": 9,
+        "flood_ha": 10442.8,
+        "frozen": false,
+        "mmu_ha": 0.2
+      },
+      {
+        "mmu_px": 50,
+        "dev_correct": 8,
+        "dev_total": 9,
+        "flood_ha": 10339.1,
+        "frozen": true,
+        "mmu_ha": 0.5
+      },
+      {
+        "mmu_px": 100,
+        "dev_correct": 8,
+        "dev_total": 9,
+        "flood_ha": 10184.4,
+        "frozen": false,
+        "mmu_ha": 1.0
+      }
+    ]
+  },
+  "baselines": [
+    {
+      "method": "hydrolitics (frozen)",
+      "description": "dVV < -3 dB AND post VV < -15 dB, permanent water masked",
+      "area_ha": 10339.1,
+      "inside_permanent_water_ha": 0.0,
+      "dev": "8/9",
+      "Correctly detected flooding": 10,
+      "False positives": 0,
+      "Missed flooding": 4,
+      "Correctly non-flooded": 14,
+      "Uncertain cases": 8
+    },
+    {
+      "method": "single_date",
+      "description": "post_VV < -15 dB only (no pre-event image)",
+      "area_ha": 11243.2,
+      "inside_permanent_water_ha": 0.0,
+      "dev": "8/9",
+      "Correctly detected flooding": 10,
+      "False positives": 0,
+      "Missed flooding": 4,
+      "Correctly non-flooded": 14,
+      "Uncertain cases": 8
+    },
+    {
+      "method": "undirected",
+      "description": "|dVV| > 3 dB, no permanent-water mask",
+      "area_ha": 34707.7,
+      "inside_permanent_water_ha": 849.0,
+      "dev": "5/9",
+      "Correctly detected flooding": 11,
+      "False positives": 4,
+      "Missed flooding": 3,
+      "Correctly non-flooded": 10,
+      "Uncertain cases": 8
+    },
+    {
+      "method": "otsu_directional",
+      "description": "dVV < -3 dB AND post_VV < Otsu (-12.26 dB)",
+      "area_ha": 12240.7,
+      "inside_permanent_water_ha": 0.0,
+      "dev": "8/9",
+      "Correctly detected flooding": 10,
+      "False positives": 1,
+      "Missed flooding": 4,
+      "Correctly non-flooded": 13,
+      "Uncertain cases": 8
+    }
+  ],
+  "independence": "Detection uses Sentinel-1 only. Sentinel-2 (2020-04-19, 2020-05-04) is not used, so the 36-point sample check is independent of the method."
+}
