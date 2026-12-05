@@ -1,0 +1,36 @@
+# --- Data (never committed: download instructions are in README.md) ---
+uzspace_ch1_sardoba_flood_pack/
+data_pack/
+*.zip
+
+# --- Secrets ---
+.env
+.env.*
+*.key
+*.pem
+credentials*.json
+
+# --- Internal team notes (not part of the submission) ---
+PROJECT*.md
+PROJECT_REVIEW*.md
+BUILD_PLAN*.md
+notes/
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+.pytest_cache/
+
+# --- Runtime caches ---
+cache/
+data_cache/
+*.log
+
+# --- OS / editors ---
+.DS_Store
+__MACOSX/
+.idea/
+.vscode/
