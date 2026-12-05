@@ -53,17 +53,21 @@
     "flood_high_ha": 8089.5,
     "flood_medium_ha": 1461.0,
     "flood_uncertain_ha": 788.6,
-    "vh_agreement_pct": 78.2
+    "vh_agreement_pct": 78.2,
+    "osm_20200501_drivable_km": 39.44,
+    "osm_20200501_all_km": 45.5,
+    "osm_20200501_network_km": 419.14,
+    "osm_pack_network_km": 832.94
   },
   "timings_s": {
-    "load": 1.23,
-    "lee_filter": 4.1,
-    "flood_mask": 0.49,
-    "vectorize": 0.27,
-    "exposure": 3.18,
+    "load": 0.89,
+    "lee_filter": 3.27,
+    "flood_mask": 0.47,
+    "vectorize": 0.25,
+    "exposure": 5.08,
     "validation": 0.11,
-    "sensitivity_baselines": 11.74,
-    "priority": 1.13
+    "sensitivity_baselines": 10.86,
+    "priority": 1.14
   },
   "independence": "Detection uses Sentinel-1 only. Sentinel-2 (2020-04-19, 2020-05-04) is not used, so the 36-point sample check is independent of the method."
 }

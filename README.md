@@ -22,6 +22,7 @@ draw any area, or re-run the rule with other thresholds live.
 | Potentially exposed drivable roads | **31.89 km** | *indicative* — OSM post-dates the event |
 | Potentially exposed roads, all classes | **75.39 km** | *indicative*; 39.28 km of this is `track` |
 | Built-up land inside the footprint | 40.1 ha | extra, not in the template |
+| Roads on **OSM as of 2020-05-01** (date-matched check) | 39.44 km drivable · 45.50 km all | extra — see *Road data vs event date* |
 | Permanent-water pixels counted as new flood | **0 ha** | 584 ha of reservoir drawdown excluded |
 
 **Sample check — 36 validation points:**
@@ -52,6 +53,26 @@ These counts describe the checked sample only. They are not an area-wide accurac
 | FL-001 | road | trunk road "Toshkent-Jizzax road": 0.08 km of this way inside the flood; 52 % of the 500 m surroundings flooded; 7.3 ha built-up within 300 m |
 | FL-002 | road | same trunk road, 0.26 km inside the flood; 50 % of the surroundings flooded |
 | FL-003 | mixed | trunk road within 150 m, built-up land at the flood margin, 38 % of surroundings flooded |
+
+### Road data vs event date
+
+The pack's roads are a recent OSM extract (833 km inside the pilot boundary). We re-downloaded OSM
+**as it was on 1 May 2020** with an Overpass date query (`scripts/fetch_osm_snapshot.py`, same 15
+classes, same `is_drivable` rule, same clipping). A control run on today's OSM reproduces the pack
+(870 km vs 833 km; OSM has grown since the pack was prepared), so the extraction is consistent.
+
+| Same flood footprint over… | Road network | Drivable exposed | All roads exposed | of which `track` |
+|---|---:|---:|---:|---:|
+| Pack roads (official, current OSM) | 832.9 km | **31.89 km** | **75.39 km** | 39.28 km |
+| OSM on 2020-05-01 | 419.1 km | 39.44 km | 45.50 km | 1.70 km |
+
+The road network roughly doubled after the event. About 30 of the 39.3 km of exposed `track` did
+not exist in OSM in 2020, so the official all-roads total largely reflects mapping since the event.
+The drivable total goes the other way: of the 34.8 km exposed `unclassified` road in the 2020
+snapshot, 21.2 km are still `unclassified`, 5.5 km are now tagged `track` (not drivable) and 8.2 km
+were later deleted or redrawn under new IDs. Both totals depend on OSM mapping and
+tagging, which is why they are labelled *indicative*. The official template uses the pack roads so
+that teams stay comparable; the date-matched figures are in `outputs/road_exposure_osm_20200501.csv`.
 
 ---
 
@@ -172,7 +193,8 @@ Every row of `outputs/validation_results.csv` contains the dB values, confidence
 | Sentinel-1A post | 2020-05-05 01:30 UTC, same geometry | 4 days after the breach — not peak extent | NoData 0 % |
 | Permanent water | JRC GSW 2020 + ESA WorldCover 2020 | yes | JRC alone misses the newly filled reservoir; WorldCover added |
 | Cropland | ESA WorldCover 2020 v100 | yes (same year) | 10 m classification errors |
-| Roads | OpenStreetMap (current extract) | **no** — later than May 2020 → totals *indicative* | rural tracks may be incomplete |
+| Roads | OpenStreetMap (current extract) | **no** — later than May 2020 → totals *indicative* | network doubled since 2020; date-matched totals from OSM on 2020-05-01 reported alongside |
+| Roads (check) | OpenStreetMap on 2020-05-01 (Overpass date query) | yes | 2020 mapping was sparser; rural tracks largely missing |
 | Validation reference | Sentinel-2 L2A 2020-04-19 / 2020-05-04 | 1 day before the radar pass | labels not expert-verified |
 
 **Independence.** Detection uses Sentinel-1 only. Sentinel-2 (2020-04-19, 2020-05-04) is not used
@@ -250,6 +272,7 @@ What-if results are labelled as such and never overwrite `outputs/`. Full schema
 | `outputs/exposed_roads.gpkg` | road segments inside the footprint, EPSG:32642 |
 | `outputs/exposed_cropland.tif` | binary, EPSG:32642, 10 m (255 = outside AOI) |
 | `outputs/new_flood_mask.tif`, `flood_confidence.tif` | raster mask and confidence (1 uncertain, 2 medium, 3 high) |
+| `outputs/road_exposure_osm_20200501.csv` | exposed km by class: pack roads vs OSM on the breach date |
 | `outputs/sensitivity_*.csv`, `baseline_comparison.csv`, `dev_results.csv`, `extra_metrics.csv`, `run_info.json` | evidence behind the numbers |
 | `outputs/web/` | dashboard layers (PNG + corners), GeoJSON and JSON documents |
 
@@ -273,6 +296,7 @@ hydro/
 run_pack.py       one-command pipeline
 server.py         dashboard + live API (Python standard library)
 scripts/check_outputs.py   submission checker
+scripts/fetch_osm_snapshot.py   OSM roads as of a given date (run once, online)
 ```
 
 ---

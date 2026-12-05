@@ -15,3 +15,7 @@ flood_high_ha,8089.5
 flood_medium_ha,1461.0
 flood_uncertain_ha,788.6
 vh_agreement_pct,78.2
+osm_20200501_drivable_km,39.44
+osm_20200501_all_km,45.5
+osm_20200501_network_km,419.14
+osm_pack_network_km,832.94

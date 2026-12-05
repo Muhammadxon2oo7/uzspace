@@ -13,8 +13,9 @@ import sys
 import time
 from pathlib import Path
 
-from hydro import __version__
-from hydro import baselines, exposure, priority, report, sensitivity, validate
+import geopandas as gpd
+
+from hydro import __version__, baselines, exposure, priority, report, sensitivity, validate
 from hydro.flood import confidence_breakdown, detect_flood, filter_pack, reservoir_diagnostics
 from hydro.io import describe, load_pack
 from hydro.vectorize import check_area, mask_to_polygons
@@ -24,6 +25,8 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--pack", required=True, type=Path, help="unzipped uzspace_ch1_sardoba_flood_pack directory")
     ap.add_argument("--out", default=Path("outputs"), type=Path, help="output directory (default: outputs/)")
+    ap.add_argument("--roads-snapshot", type=Path, default=Path(__file__).resolve().parent / "data/osm_roads_20200501.gpkg",
+                    help="OSM roads as of the breach date (scripts/fetch_osm_snapshot.py); used for a date-matched check")
     ap.add_argument("--skip-sensitivity", action="store_true", help="skip the sensitivity grid (faster)")
     ap.add_argument("--web", action="store_true", help="also export web-ready layers to <out>/web/")
     args = ap.parse_args(argv)
@@ -59,6 +62,24 @@ def main(argv: list[str] | None = None) -> int:
     crop_mask, _ = exposure.cropland_exposure(pack, flood.mask)
     roads = exposure.clip_roads(pack.roads, polys)
     by_class = exposure.roads_by_class(pack.roads, roads)
+    if args.roads_snapshot and args.roads_snapshot.exists():
+        # Date-matched check: the same footprint over OSM as it was on the breach date.
+        # Official totals stay on the pack roads (cross-team comparability).
+        snap_roads = gpd.read_file(args.roads_snapshot)
+        snap_by = exposure.roads_by_class(snap_roads, exposure.clip_roads(snap_roads, polys))
+        snap_tot = exposure.road_totals(snap_by)
+        cmp = by_class[["highway", "is_drivable", "exposed_km"]].merge(
+            snap_by[["highway", "exposed_km"]].rename(columns={"exposed_km": "exposed_km_osm_20200501"}),
+            on="highway", how="outer").fillna({"exposed_km": 0.0, "exposed_km_osm_20200501": 0.0})
+        args.out.mkdir(parents=True, exist_ok=True)
+        cmp.to_csv(args.out / "road_exposure_osm_20200501.csv", index=False)
+        diagnostics.update({
+            "osm_20200501_drivable_km": snap_tot["drivable_km"],
+            "osm_20200501_all_km": snap_tot["all_km"],
+            "osm_20200501_network_km": round(float(snap_roads.length.sum()) / 1000, 2),
+            "osm_pack_network_km": round(float(pack.roads.length.sum()) / 1000, 2),
+        })
+        print(f"  roads on OSM 2020-05-01: drivable {snap_tot['drivable_km']} km, all {snap_tot['all_km']} km")
     t = lap("exposure", t)
 
     val_table = validate.validation_table(pack, f, flood)

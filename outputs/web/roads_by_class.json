@@ -4,104 +4,119 @@
     "is_drivable": true,
     "exposed_km": 24.096,
     "total_km": 129.914,
-    "exposed_pct": 18.55
+    "exposed_pct": 18.55,
+    "exposed_km_osm_20200501": 34.808
   },
   {
     "highway": "residential",
     "is_drivable": true,
     "exposed_km": 4.738,
     "total_km": 149.597,
-    "exposed_pct": 3.17
+    "exposed_pct": 3.17,
+    "exposed_km_osm_20200501": 1.253
   },
   {
     "highway": "trunk",
     "is_drivable": true,
     "exposed_km": 1.798,
     "total_km": 77.72,
-    "exposed_pct": 2.31
+    "exposed_pct": 2.31,
+    "exposed_km_osm_20200501": 1.661
   },
   {
     "highway": "secondary",
     "is_drivable": true,
     "exposed_km": 0.968,
     "total_km": 92.767,
-    "exposed_pct": 1.04
+    "exposed_pct": 1.04,
+    "exposed_km_osm_20200501": 0.0
   },
   {
     "highway": "living_street",
     "is_drivable": true,
     "exposed_km": 0.152,
     "total_km": 62.943,
-    "exposed_pct": 0.24
+    "exposed_pct": 0.24,
+    "exposed_km_osm_20200501": 0.643
   },
   {
     "highway": "tertiary",
     "is_drivable": true,
     "exposed_km": 0.124,
     "total_km": 30.558,
-    "exposed_pct": 0.4
+    "exposed_pct": 0.4,
+    "exposed_km_osm_20200501": 1.073
   },
   {
     "highway": "trunk_link",
     "is_drivable": true,
     "exposed_km": 0.01,
     "total_km": 0.75,
-    "exposed_pct": 1.39
+    "exposed_pct": 1.39,
+    "exposed_km_osm_20200501": 0.0
   },
   {
     "highway": "primary",
     "is_drivable": true,
     "exposed_km": 0.0,
     "total_km": 19.242,
-    "exposed_pct": 0.0
+    "exposed_pct": 0.0,
+    "exposed_km_osm_20200501": 0.0
   },
   {
     "highway": "primary_link",
     "is_drivable": true,
     "exposed_km": 0.0,
     "total_km": 0.019,
-    "exposed_pct": 0.0
+    "exposed_pct": 0.0,
+    "exposed_km_osm_20200501": 0.0
   },
   {
     "highway": "secondary_link",
     "is_drivable": true,
     "exposed_km": 0.0,
     "total_km": 0.072,
-    "exposed_pct": 0.0
+    "exposed_pct": 0.0,
+    "exposed_km_osm_20200501": 0.0
   },
   {
     "highway": "track",
     "is_drivable": false,
     "exposed_km": 39.277,
     "total_km": 165.216,
-    "exposed_pct": 23.77
+    "exposed_pct": 23.77,
+    "exposed_km_osm_20200501": 1.696
   },
   {
     "highway": "service",
     "is_drivable": false,
     "exposed_km": 3.872,
     "total_km": 97.097,
-    "exposed_pct": 3.99
+    "exposed_pct": 3.99,
+    "exposed_km_osm_20200501": 4.367
   },
   {
     "highway": "path",
     "is_drivable": false,
     "exposed_km": 0.349,
     "total_km": 1.925,
-    "exposed_pct": 18.14
+    "exposed_pct": 18.14,
+    "exposed_km_osm_20200501": 0.0
   },
   {
     "highway": "footway",
     "is_drivable": false,
     "exposed_km": 0.002,
     "total_km": 4.976,
-    "exposed_pct": 0.04
+    "exposed_pct": 0.04,
+    "exposed_km_osm_20200501": 0.0
   },
   {
     "highway": "construction",
     "is_drivable": false,
     "exposed_km": 0.0,
     "total_km": 0.147,
-    "exposed_pct": 0.0
+    "exposed_pct": 0.0,
+    "exposed_km_osm_20200501": 0.0
   }
 ]

@@ -33,7 +33,7 @@
       "date": "OpenStreetMap (current)",
       "id": "osm_roads.gpkg",
       "matches_event": "no — post-dates May 2020, totals INDICATIVE",
-      "gaps": "rural tracks may be incomplete"
+      "gaps": "network doubled since 2020 (419 km on 2020-05-01 vs 833 km in the pack); date-matched totals reported alongside"
     },
     {
       "layer": "Validation reference",

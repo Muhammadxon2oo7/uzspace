@@ -1,0 +1,16 @@
+highway,is_drivable,exposed_km,exposed_km_osm_20200501
+construction,False,0.0,0.0
+footway,False,0.002,0.0
+living_street,True,0.152,0.643
+path,False,0.349,0.0
+primary,True,0.0,0.0
+primary_link,True,0.0,0.0
+residential,True,4.738,1.253
+secondary,True,0.968,0.0
+secondary_link,True,0.0,0.0
+service,False,3.872,4.367
+tertiary,True,0.124,1.073
+track,False,39.277,1.696
+trunk,True,1.798,1.661
+trunk_link,True,0.01,0.0
+unclassified,True,24.096,34.808

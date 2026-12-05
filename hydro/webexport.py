@@ -185,11 +185,21 @@ def export(web_dir: Path, pack, f, flood, flood_polys, exposed_roads, by_class, 
         "diagnostics": {k: info["extra"][k] for k in (
             "rise_in_permanent_water_ha", "undirected_rule_total_ha", "vh_agreement_pct",
             "flood_high_ha", "flood_medium_ha", "flood_uncertain_ha") if k in info["extra"]},
+        "roads_osm_20200501": ({"drivable_km": info["extra"]["osm_20200501_drivable_km"],
+                                "all_km": info["extra"]["osm_20200501_all_km"],
+                                "network_km": info["extra"]["osm_20200501_network_km"],
+                                "pack_network_km": info["extra"]["osm_pack_network_km"],
+                                "note": "Same flood footprint over OpenStreetMap as it was on 2020-05-01 "
+                                        "(Overpass attic query). Official totals use the pack roads."}
+                               if "osm_20200501_all_km" in info["extra"] else None),
         "interpretation": "Assets inside the mapped flood footprint are potentially exposed. This does not "
                           "establish confirmed damage, road closure, or the presence of people.",
     }
     rbc = by_class.copy()
     rbc["is_drivable"] = rbc["is_drivable"].astype(bool)
+    snap = web_dir.parent / "road_exposure_osm_20200501.csv"
+    if snap.exists():
+        rbc = rbc.merge(pd.read_csv(snap)[["highway", "exposed_km_osm_20200501"]], on="highway", how="left")
 
     out_dir = web_dir.parent
     def _csv(name):
@@ -221,7 +231,9 @@ def export(web_dir: Path, pack, f, flood, flood_polys, exposed_roads, by_class, 
             {"layer": "Cropland", "date": "ESA WorldCover 2020 v100", "id": "cropland_mask_2020.tif",
              "matches_event": "yes (same year)", "gaps": "10 m classification errors possible"},
             {"layer": "Roads", "date": "OpenStreetMap (current)", "id": "osm_roads.gpkg",
-             "matches_event": "no — post-dates May 2020, totals INDICATIVE", "gaps": "rural tracks may be incomplete"},
+             "matches_event": "no — post-dates May 2020, totals INDICATIVE",
+             "gaps": "network doubled since 2020 (419 km on 2020-05-01 vs 833 km in the pack); "
+                     "date-matched totals reported alongside"},
             {"layer": "Validation reference", "date": "Sentinel-2 L2A 2020-04-19 / 2020-05-04", "id": "validation_points.csv",
              "matches_event": "1 day before the SAR pass", "gaps": "post scene 88.7 % clear in AOI; labels not expert-verified"},
         ],
