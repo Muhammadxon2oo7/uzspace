@@ -1,0 +1,30 @@
+{
+  "method": "dVV < -3 dB AND post VV < -15 dB; GEE S1_GRD sigma0 -> gamma0 via incidence angle; 5x5 boxcar; pre image from the same relative orbit",
+  "source": "Copernicus Sentinel-1 GRD (Google Earth Engine COPERNICUS/S1_GRD)",
+  "passes": [
+    {
+      "date": "2020-05-05",
+      "relative_orbit": 151,
+      "pre_date": "2020-04-23",
+      "file": "rule_20200505.tif"
+    },
+    {
+      "date": "2020-05-11",
+      "relative_orbit": 71,
+      "pre_date": "2020-04-29",
+      "file": "rule_20200511.tif"
+    },
+    {
+      "date": "2020-05-17",
+      "relative_orbit": 151,
+      "pre_date": "2020-04-23",
+      "file": "rule_20200517.tif"
+    },
+    {
+      "date": "2020-05-29",
+      "relative_orbit": 151,
+      "pre_date": "2020-04-23",
+      "file": "rule_20200529.tif"
+    }
+  ]
+}
