@@ -59,7 +59,8 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Access-Control-Allow-Origin", "*")
         self.end_headers()
-        self.wfile.write(body)
+        if self.command != "HEAD":
+            self.wfile.write(body)
 
     def _file(self, path: Path, download: bool = False, max_age: int = 3600):
         path = path.resolve()
@@ -76,7 +77,8 @@ class Handler(SimpleHTTPRequestHandler):
         if download:
             self.send_header("Content-Disposition", f'attachment; filename="toshqin_{path.name}"')
         self.end_headers()
-        self.wfile.write(data)
+        if self.command != "HEAD":
+            self.wfile.write(data)
 
     def _safe(self, base: Path, rel: str) -> Path | None:
         p = (base / rel).resolve()
@@ -128,12 +130,15 @@ class Handler(SimpleHTTPRequestHandler):
                 return self._json(ENGINE.point(float(q["lat"][0]), float(q["lon"][0])))
             if u.path.startswith("/api/"):
                 return self._json({"error": "unknown endpoint"}, HTTPStatus.NOT_FOUND)
-            return super().do_GET()
+            return super().do_HEAD() if self.command == "HEAD" else super().do_GET()
         except (KeyError, ValueError) as e:
             return self._json({"error": str(e)}, HTTPStatus.BAD_REQUEST)
         except Exception:  # pragma: no cover
             traceback.print_exc()
             return self._json({"error": "internal error"}, HTTPStatus.INTERNAL_SERVER_ERROR)
+
+    def do_HEAD(self):  # same routing and headers as GET, no body
+        self.do_GET()
 
     def do_POST(self):
         u = urlparse(self.path)
