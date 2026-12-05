@@ -59,26 +59,42 @@ def score_dev(pack: Pack, mask: np.ndarray) -> tuple[int, int]:
     return int((pred == truth)[definite].sum()), int(definite.sum())
 
 
-def _explain(ref: str, mapped: str, dvv: float, dvh: float, post: float, wc: int, p) -> str:
-    """Plain-language note for a point (diagnostic only)."""
+NOTE_CODES = ("uncertain_reference", "missed_backscatter_rise", "missed_not_dark", "missed_vh_only",
+              "missed_weak_change", "false_positive_wet_soil", "strong_drop_vh_agree", "strong_drop",
+              "no_signature")
+
+
+def _explain_coded(ref: str, mapped: str, dvv: float, dvh: float, post: float, wc: int, p) -> tuple[str, str]:
+    """(note_code, plain-language note) for a point (diagnostic only). One code per template."""
     wc_name = WORLDCOVER_NAMES.get(wc, str(wc))
     if ref == "uncertain":
-        return f"Reference label uncertain; map says {mapped}. {wc_name}."
+        return "uncertain_reference", f"Reference label uncertain; map says {mapped}. {wc_name}."
     if ref == "flooded" and mapped == "non_flooded":
         if dvv > 1.0:
-            why = "backscatter ROSE — consistent with flooded vegetation (double-bounce) hiding the water"
+            code, why = "missed_backscatter_rise", \
+                "backscatter ROSE — consistent with flooded vegetation (double-bounce) hiding the water"
         elif post >= p.post_vv_water_db and dvv < p.dvv_drop_db:
-            why = "drop present but post-event VV not dark enough for open water (shallow water / wet soil)"
+            code, why = "missed_not_dark", \
+                "drop present but post-event VV not dark enough for open water (shallow water / wet soil)"
         elif dvh < p.dvh_drop_db:
-            why = "VH dropped but VV change stayed above the threshold — shallow water or receding water"
+            code, why = "missed_vh_only", \
+                "VH dropped but VV change stayed above the threshold — shallow water or receding water"
         else:
-            why = "weak change — water may have receded between the 4 May optical reference and the 5 May SAR pass"
-        return f"Missed: {why}. {wc_name}."
+            code, why = "missed_weak_change", \
+                "weak change — water may have receded between the 4 May optical reference and the 5 May SAR pass"
+        return code, f"Missed: {why}. {wc_name}."
     if ref == "non_flooded" and mapped == "flooded":
-        return f"False positive: dark post-event surface with a strong drop — possible wet/irrigated soil. {wc_name}."
+        return "false_positive_wet_soil", \
+            f"False positive: dark post-event surface with a strong drop — possible wet/irrigated soil. {wc_name}."
     if mapped == "flooded":
-        return f"Strong VV drop to open-water level{' with VH agreement' if dvh < p.dvh_drop_db else ''}. {wc_name}."
-    return f"No water signature. {wc_name}."
+        agree = dvh < p.dvh_drop_db
+        return ("strong_drop_vh_agree" if agree else "strong_drop"), \
+            f"Strong VV drop to open-water level{' with VH agreement' if agree else ''}. {wc_name}."
+    return "no_signature", f"No water signature. {wc_name}."
+
+
+def _explain(ref: str, mapped: str, dvv: float, dvh: float, post: float, wc: int, p) -> str:
+    return _explain_coded(ref, mapped, dvv, dvh, post, wc, p)[1]
 
 
 def point_table(pack: Pack, f: Filtered, mask: np.ndarray, confidence: np.ndarray, points, label_col: str, params) -> pd.DataFrame:
@@ -93,6 +109,7 @@ def point_table(pack: Pack, f: Filtered, mask: np.ndarray, confidence: np.ndarra
     for i in range(len(points)):
         ref = str(points[label_col].iloc[i])
         mapped = "flooded" if flooded[i] else "non_flooded"
+        code, note = _explain_coded(ref, mapped, float(dvv[i]), float(dvh[i]), float(post_vv[i]), int(wc[i]), params)
         pid = points["point_id"].iloc[i]
         recs.append(
             {
@@ -109,7 +126,8 @@ def point_table(pack: Pack, f: Filtered, mask: np.ndarray, confidence: np.ndarra
                 "stratum": points["stratum"].iloc[i] if "stratum" in points else "",
                 "lat": round(float(points.to_crs(4326).geometry.y.iloc[i]), 6),
                 "lon": round(float(points.to_crs(4326).geometry.x.iloc[i]), 6),
-                "notes": _explain(ref, mapped, float(dvv[i]), float(dvh[i]), float(post_vv[i]), int(wc[i]), params),
+                "notes": note,
+                "note_code": code,
             }
         )
     return pd.DataFrame(recs)

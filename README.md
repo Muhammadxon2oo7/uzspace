@@ -1,8 +1,8 @@
-# Hydrolitics — from flood pixels to inspection priorities
+# Toshqin — from flood pixels to inspection priorities
 
 **Uzspace Hackathon 2026 · Challenge 1: Flood Impact Analysis — Sardoba Dam Breach, 1 May 2020**
 
-Hydrolitics maps **likely new flooding** from a Sentinel-1 pre/post pair, keeps it separate from
+Toshqin maps **likely new flooding** from a Sentinel-1 pre/post pair, keeps it separate from
 permanent water and from the reservoir drawdown, and turns the flood footprint into **potentially exposed**
 cropland (ha), roads (km, by OSM class) and a **ranked list of places to check first**. Everything runs
 offline on an ordinary laptop CPU in about 25 seconds, and a local server lets an expert query any pixel,
@@ -70,7 +70,7 @@ out of the pilot area without crossing the flood footprint?** (`hydro/network.py
 
 | Settlement | Type | Isolation confidence | Why |
 |---|---|---|---|
-| Baliqchi | village | **high** | surrounded by the flood; still isolated if crossings shorter than 50 m are ignored |
+| Baliqchi | village | **high** | surrounded by the flood; the result holds even if crossings shorter than 50 m are ignored |
 | Shodlik | town | medium | routes cross the footprint on the trunk road and local roads; some crossings are only 20–50 m |
 | Yangi O'zbekiston, Chinobod, Juvonsiyroq | village | medium | same cluster as Shodlik |
 
@@ -195,7 +195,7 @@ Lee 3×3 → 10,169.7 ha (7/9) · 7×7 → 10,315.9 ha (8/9). MMU 0 / 0.2 / 1.0 
 
 | Method | Area (ha) | In permanent water (ha) | Dev | Validation (correct / FP / missed / non-flooded / uncertain) |
 |---|---:|---:|---:|---|
-| **Hydrolitics** (directional, masked) | **10,339.1** | **0** | 8/9 | 10 / **0** / 4 / 14 / 8 |
+| **Toshqin** (directional, masked) | **10,339.1** | **0** | 8/9 | 10 / **0** / 4 / 14 / 8 |
 | Single date (post VV < −15 dB) | 11,243.2 | 0 | 8/9 | 10 / 0 / 4 / 14 / 8 |
 | Undirected (\|ΔVV\| > 3 dB, no mask) | 34,707.7 | 849.0 | 5/9 | 11 / 4 / 3 / 10 / 8 |
 | Otsu threshold on post VV (−12.26 dB) | 12,240.7 | 0 | 8/9 | 10 / 1 / 4 / 13 / 8 |

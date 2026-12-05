@@ -27,6 +27,8 @@ Nothing here claims damage or closure — every row is a place to verify first.
 
 from __future__ import annotations
 
+import json
+
 import geopandas as gpd
 import numpy as np
 import pandas as pd
@@ -184,26 +186,53 @@ def _asset_type(row) -> str:
     return "mixed"
 
 
-def _reason(row) -> str:
+def _reason_parts(row) -> list[tuple[dict, str]]:
+    """(machine-readable clause, English text) pairs; the English join is `priority_reason`.
+
+    Codes let a translated UI rebuild the sentence without parsing English:
+    every_route_out, road_in_flood, road_within_150m, cropland_block, builtup_margin,
+    uncertain_zone, share_500m, builtup_300m.
+    """
     parts = []
     if getattr(row, "isolates", ""):
-        parts.append(f"on every mapped drivable route out of {row.isolates} "
-                     f"({row.isolation_confidence} isolation confidence)")
+        parts.append(({"code": "every_route_out", "places": row.isolates.split(", "),
+                       "confidence": row.isolation_confidence},
+                      f"on every mapped drivable route out of {row.isolates} "
+                      f"({row.isolation_confidence} isolation confidence)"))
     if row.source == "road":
-        name = f" '{row.road_name}'" if isinstance(row.road_name, str) and row.road_name else ""
-        parts.append(f"{row.highway} road{name}: {row.clipped_m / 1000:.2f} km of this way inside the flood")
+        name = row.road_name if isinstance(row.road_name, str) and row.road_name else ""
+        km = round(row.clipped_m / 1000, 2)
+        label = f" '{name}'" if name else ""
+        parts.append(({"code": "road_in_flood", "highway": row.highway, "name": name, "km": km},
+                      f"{row.highway} road{label}: {km:.2f} km of this way inside the flood"))
     elif row.near_highway:
-        parts.append(f"{row.near_highway} road within 150 m ({row.near_road_m / 1000:.2f} km exposed)")
+        km = round(row.near_road_m / 1000, 2)
+        parts.append(({"code": "road_within_150m", "highway": row.near_highway, "km": km},
+                      f"{row.near_highway} road within 150 m ({km:.2f} km exposed)"))
     if row.source == "cropland":
-        parts.append(f"contiguous exposed cropland block {row.block_ha:.1f} ha")
+        parts.append(({"code": "cropland_block", "ha": round(row.block_ha, 1)},
+                      f"contiguous exposed cropland block {row.block_ha:.1f} ha"))
     if row.source == "settlement_edge":
-        parts.append(f"built-up area at flood margin ({row.builtup_edge_ha:.1f} ha within 100 m)")
+        parts.append(({"code": "builtup_margin", "ha": round(row.builtup_edge_ha, 1)},
+                      f"built-up area at flood margin ({row.builtup_edge_ha:.1f} ha within 100 m)"))
     if row.source == "uncertain_zone":
-        parts.append(f"high-impact uncertain zone ({row.uncertain_ha:.1f} ha near threshold)")
-    parts.append(f"{100 * row.flood_share_500m:.0f}% of the 500 m surroundings flooded")
+        parts.append(({"code": "uncertain_zone", "ha": round(row.uncertain_ha, 1)},
+                      f"high-impact uncertain zone ({row.uncertain_ha:.1f} ha near threshold)"))
+    pct = int(f"{100 * row.flood_share_500m:.0f}")
+    parts.append(({"code": "share_500m", "pct": pct}, f"{pct}% of the 500 m surroundings flooded"))
     if row.builtup_ha_300m >= 0.5 and row.source != "settlement_edge":
-        parts.append(f"{row.builtup_ha_300m:.1f} ha built-up within 300 m")
-    return "; ".join(parts)
+        parts.append(({"code": "builtup_300m", "ha": round(row.builtup_ha_300m, 1)},
+                      f"{row.builtup_ha_300m:.1f} ha built-up within 300 m"))
+    return parts
+
+
+def _reason(row) -> str:
+    return "; ".join(text for _, text in _reason_parts(row))
+
+
+EVIDENCE = {CONF_HIGH: ("vv_vh", "VV and VH both dropped"),
+            CONF_MEDIUM: ("vv_only", "VV-only evidence"),
+            CONF_UNCERTAIN: ("near_threshold", "close to detection threshold")}
 
 
 QUOTA = {"road": 4, "cropland": 3, "settlement_edge": 3, "uncertain_zone": 1}
@@ -271,12 +300,10 @@ def priority_locations(pack: Pack, flood: FloodResult, exposed_roads: gpd.GeoDat
         "priority_rank": range(1, len(gdf) + 1),
         "priority_reason": [_reason(r) for r in top.itertuples()],
         "confidence": [CONF_NAMES[c] for c in top.conf_code],
-        "notes": [
-            f"S1A post {post}; potentially exposed — verify on site; "
-            + ("VV and VH both dropped" if c == CONF_HIGH else
-               "VV-only evidence" if c == CONF_MEDIUM else "close to detection threshold")
-            for c in top.conf_code
-        ],
+        "notes": [f"S1A post {post}; potentially exposed — verify on site; {EVIDENCE[c][1]}" for c in top.conf_code],
         "score": top.score.round(3),
+        # Machine-readable twins of priority_reason / notes (JSON string, same order as the English clauses).
+        "reason_parts": [json.dumps([d for d, _ in _reason_parts(r)], ensure_ascii=False) for r in top.itertuples()],
+        "evidence": [EVIDENCE[c][0] for c in top.conf_code],
     })
     return gpd.GeoDataFrame(out, geometry=ll.geometry.values, crs=CRS_LATLON)

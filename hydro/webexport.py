@@ -167,7 +167,7 @@ def export(web_dir: Path, pack, f, flood, flood_polys, exposed_roads, by_class, 
     # ---- JSON documents ---------------------------------------------------------------
     s = info["summary"]
     meta = {
-        "title": "Hydrolitics — Sardoba flood impact",
+        "title": "Toshqin — Sardoba flood impact",
         "event": EVENT,
         "crs_analysis": CRS_ANALYSIS,
         "bounds": W.bounds,

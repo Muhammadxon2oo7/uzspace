@@ -66,10 +66,10 @@ for (const l of meta.layers) {
 | `flood.geojson` | 604 | `patch_id` (FP-00001…), `area_ha` — sorted largest first, simplified 5 m |
 | `roads_exposed.geojson` | 140 | `osm_id`, `highway`, `is_drivable`, `name`, `exposed_km` |
 | `roads_all.geojson` | 1 263 | `osm_id`, `highway`, `is_drivable`, `name` (context, thin grey) |
-| `priority.geojson` | 12 | `location_id`, `lat`, `lon`, `asset_type`, `priority_rank`, `priority_reason`, `confidence`, `notes`, `score` |
+| `priority.geojson` | 12 | `location_id`, `lat`, `lon`, `asset_type`, `priority_rank`, `priority_reason`, `confidence`, `notes`, `score`, `reason_parts`, `evidence` (see below) |
 | `settlements.geojson` | 52 | `osm_id`, `name`, `place`, `status` (`connected` / `potentially_isolated` / `not_assessed`), `isolation_confidence` (`high`/`medium`/`""`), `reason` |
 | `isolating_crossings.geojson` | 42 | `place`, `osm_id`, `highway`, `road_name`, `flooded_m`, `isolation_confidence` — flooded road crossings on every route out of an isolated settlement |
-| `validation.geojson` | 36 | `point_id`, `suggested_label`, `model_output`, `category`, `dVV_db`, `dVH_db`, `post_vv_db`, `post_vh_db`, `worldcover_class`, `confidence`, `stratum`, `notes` |
+| `validation.geojson` | 36 | `point_id`, `suggested_label`, `model_output`, `category`, `dVV_db`, `dVH_db`, `post_vv_db`, `post_vh_db`, `worldcover_class`, `confidence`, `stratum`, `notes`, `note_code` |
 
 `asset_type` ∈ `road | cropland | settlement_edge | mixed`; `confidence` ∈ `high | medium | uncertain`;
 `category` ∈ the five brief categories (`Correctly detected flooding`, `False positives`,
@@ -113,9 +113,40 @@ only when present.
 
 ---
 
+### Codes for translated text (EN text stays; codes sit next to it)
+
+`priority.geojson` (and `outputs/priority_locations.geojson`) carry two extra properties. The official
+`priority_locations.csv` keeps the brief's template columns only.
+
+* `reason_parts` — JSON string, one object per clause of `priority_reason`, same order:
+
+  | `code` | fields | English clause |
+  |---|---|---|
+  | `every_route_out` | `places[]`, `confidence` (`high`/`medium`) | on every mapped drivable route out of … (… isolation confidence) |
+  | `road_in_flood` | `highway`, `name` (may be `""`), `km` | trunk road 'name': 0.08 km of this way inside the flood |
+  | `road_within_150m` | `highway`, `km` | secondary road within 150 m (0.40 km exposed) |
+  | `cropland_block` | `ha` | contiguous exposed cropland block 412.3 ha |
+  | `builtup_margin` | `ha` | built-up area at flood margin (3.1 ha within 100 m) |
+  | `uncertain_zone` | `ha` | high-impact uncertain zone (6.0 ha near threshold) |
+  | `share_500m` | `pct` | 52% of the 500 m surroundings flooded |
+  | `builtup_300m` | `ha` | 7.3 ha built-up within 300 m |
+
+* `evidence` — `vv_vh` | `vv_only` | `near_threshold` (the last clause of `notes`).
+
+`validation.geojson` and `outputs/validation_results.csv` carry `note_code`, one per note template:
+`uncertain_reference`, `missed_backscatter_rise`, `missed_not_dark`, `missed_vh_only`, `missed_weak_change`,
+`false_positive_wet_soil`, `strong_drop_vh_agree`, `strong_drop`, `no_signature`.
+
+`outputs/run_info.json` carries `pipeline_version` and `git_commit` (the code commit that produced the outputs).
+
+---
+
 ## 2. Live API — requires `server.py --pack`
 
-All responses are JSON. Errors: `{"error": "..."}` with HTTP 400 (bad input), 404, or 503 (live API not enabled).
+All responses are JSON, including unknown `/api/*` paths. Errors: `{"error": "..."}` with HTTP 400 (bad input),
+404, 429 (rate limit on `/api/run`, with `Retry-After` in seconds) or 503 (live API not enabled).
+Downloads and `/api/cache/*` overlays send `Cache-Control: public, max-age=86400`; `/data/*` and
+`/outputs/*` send `max-age=3600`.
 Check `GET /api/health` → `live: true` before enabling interactive tools.
 
 ### `GET /api/health`
@@ -128,17 +159,26 @@ Check `GET /api/health` → `live: true` before enabling interactive tools.
   "worldcover": "Built-up", "cropland": false, "flooded": true, "confidence": "high",
   "checks": { "inside_pilot_boundary": true, "not_permanent_water": true, "dvv_below_threshold": true,
               "post_vv_below_threshold": true, "rule_passed_before_mmu": true },
-  "verdict": "Likely new flooding: strong VV drop to open-water level.",
+  "verdict": "Likely new flooding: strong VV drop to open-water level.", "verdict_code": "strong_drop",
   "thresholds": { "dvv_drop_db": -3.0, "post_vv_water_db": -15.0 } }
 ```
 Render `checks` as a ✓/✗ list and `verdict` as the headline of the click popup.
+`verdict_code`: `strong_drop`, `outside_aoi`, `permanent_water`, `below_mmu`, `drop_not_dark`,
+`backscatter_rise`, `not_flooded`.
+A click outside the image is not an error: HTTP 200 with `checks.inside_pilot_boundary: false`,
+`verdict_code: "outside_aoi"`, the other checks and all dB values `null`.
 
 ### `POST /api/aoi` — numbers for a user-drawn polygon (~0.1 s)
 Body: GeoJSON `Polygon` or `Feature` in EPSG:4326 (e.g. from `maplibre-gl-draw`).
 Returns `area_ha_inside_pilot, flood_ha, cropland_ha, builtup_ha, drivable_roads_km, all_roads_km,
-roads_by_class[{highway, is_drivable, km}], roads_label, label`.
+roads_by_class[{highway, is_drivable, km}], roads_label, label, repaired_geometry`.
+A self-intersecting ring (e.g. a bow-tie) is repaired with `make_valid` and answered normally with
+`repaired_geometry: true`. HTTP 400 for a non-polygon body, an empty polygon, or a polygon that covers no
+pixel inside the pilot area.
 
-### `POST /api/run` — what-if re-run (3–6 s first time, instant when cached)
+### `POST /api/run` — what-if re-run (~6–9 s first time, instant when cached)
+Runs are queued one at a time on the server (point and AOI queries do not wait); identical parameters
+are computed once and then served from the cache. nginx waits up to 180 s.
 Body (all optional): `{"dvv_drop_db": -2, "post_vv_water_db": -15, "mmu_px": 50, "lee_size": 5}`
 Limits: `dvv_drop_db` −8…−0.5, `post_vv_water_db` −25…−8, `mmu_px` 0…1000, `lee_size` odd 1…9.
 
@@ -153,6 +193,7 @@ these numbers never replace the official ones.
 
 ### `GET /api/export/<name>` — downloads for the expert
 `priority.csv`, `priority.geojson`, `summary.csv`, `validation.csv`, `roads_by_class.csv`, `flood.geojson`.
+Saved as `toshqin_<file name>` (`Content-Disposition`, exposed to browser JavaScript).
 Full submission files are also at `/outputs/<file>`.
 
 ---

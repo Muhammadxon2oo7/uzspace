@@ -1,4 +1,4 @@
-"""Hydrolitics — Sentinel-1 change-detection flood mapping and exposure analysis.
+"""Toshqin (package `hydro`) — Sentinel-1 change-detection flood mapping and exposure analysis.
 
 Pipeline stages (each module is independently testable):
 
@@ -16,4 +16,4 @@ Pipeline stages (each module is independently testable):
     live        in-memory engine for live what-if queries
 """
 
-__version__ = "0.1.0"
+__version__ = "1.0.0"

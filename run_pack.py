@@ -41,7 +41,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"  {name:<22} {timings[name]:6.2f} s", flush=True)
         return time.perf_counter()
 
-    print(f"Hydrolitics {__version__} — Sardoba flood impact pipeline")
+    print(f"Toshqin {__version__} — Sardoba flood impact pipeline")
     t = time.perf_counter()
     pack = load_pack(args.pack)
     for k, v in describe(pack).items():

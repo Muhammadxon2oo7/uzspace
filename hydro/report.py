@@ -10,6 +10,7 @@ import numpy as np
 import pandas as pd
 import rasterio
 
+from . import __version__
 from .config import CRS_ANALYSIS, EVENT, HA_PER_PIXEL, PARAMS
 from .validate import CATEGORIES, category_counts
 
@@ -48,6 +49,20 @@ def write_binary_tif(path: Path, arr: np.ndarray, profile: dict, nodata_mask: np
         data = np.where(nodata_mask, 255, data).astype("uint8")
     with rasterio.open(path, "w", **prof) as dst:
         dst.write(data, 1)
+
+
+def _git_commit() -> str | None:
+    """Commit of the code that produced these outputs (+ "-dirty" if the tree had local edits)."""
+    import subprocess
+    root = Path(__file__).resolve().parent.parent
+    try:
+        sha = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=root, capture_output=True,
+                             text=True, check=True).stdout.strip()
+        dirty = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no", "--", "hydro", "run_pack.py"],
+                               cwd=root, capture_output=True, text=True).stdout.strip()
+        return sha + ("-dirty" if dirty else "")
+    except (OSError, subprocess.CalledProcessError):
+        return None
 
 
 def write_all(out_dir: Path, pack, f, flood, flood_polys, exposed_roads, by_class, crop_mask,
@@ -103,7 +118,7 @@ def write_all(out_dir: Path, pack, f, flood, flood_polys, exposed_roads, by_clas
 
     from .validate import sample_mask, score_dev  # local import keeps module graph simple
 
-    rows = [{"method": "hydrolitics (frozen)", "description": "dVV < -3 dB AND post VV < -15 dB, permanent water masked",
+    rows = [{"method": "toshqin (frozen)", "description": "dVV < -3 dB AND post VV < -15 dB, permanent water masked",
              "area_ha": flood_ha, "inside_permanent_water_ha": 0.0, "dev": "%d/%d" % score_dev(pack, flood.mask),
              **{c: counts[c] for c in CATEGORIES}}]
     for name, b in baselines.items():
@@ -132,6 +147,8 @@ def write_all(out_dir: Path, pack, f, flood, flood_polys, exposed_roads, by_clas
     pd.DataFrame([{"metric": k, "value": v} for k, v in extra.items()]).to_csv(out_dir / "extra_metrics.csv", index=False)
 
     run_info = {
+        "pipeline_version": __version__,
+        "git_commit": _git_commit(),
         "event": EVENT,
         "params": PARAMS.to_dict(),
         "crs": CRS_ANALYSIS,
