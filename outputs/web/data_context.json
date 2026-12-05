@@ -41,9 +41,164 @@
       "id": "validation_points.csv",
       "matches_event": "1 day before the SAR pass",
       "gaps": "post scene 88.7 % clear in AOI; labels not expert-verified"
+    },
+    {
+      "layer": "Sentinel-1 availability",
+      "date": "2020-03-15 .. 2020-06-15",
+      "id": "22 IW passes (GEE catalogue)",
+      "matches_event": "first pass after the breach: 2020-05-05 01:29 UTC",
+      "gaps": "no image 1-4 May: peak extent was not observable by Sentinel-1"
+    },
+    {
+      "layer": "Rainfall (context)",
+      "date": "NASA GPM IMERG V07",
+      "id": "pilot-boundary mean",
+      "matches_event": "37.4 mm between the two images; 0.1 mm the week before",
+      "gaps": "wet soil can darken radar without standing water - a false-positive risk"
     }
   ],
   "independence": "Detection uses Sentinel-1 only. Sentinel-2 (2020-04-19, 2020-05-04) is not used, so the 36-point sample check is independent of the method.",
+  "event_context": {
+    "generated_utc": "2026-12-05T12:44Z",
+    "region": "pilot boundary",
+    "sentinel1_acquisitions": [
+      {
+        "utc": "2020-03-18 01:29",
+        "relative_orbit": 151,
+        "pass": "DESCENDING"
+      },
+      {
+        "utc": "2020-03-23 01:38",
+        "relative_orbit": 49,
+        "pass": "DESCENDING"
+      },
+      {
+        "utc": "2020-03-24 13:23",
+        "relative_orbit": 71,
+        "pass": "ASCENDING"
+      },
+      {
+        "utc": "2020-03-30 01:29",
+        "relative_orbit": 151,
+        "pass": "DESCENDING"
+      },
+      {
+        "utc": "2020-04-04 01:38",
+        "relative_orbit": 49,
+        "pass": "DESCENDING"
+      },
+      {
+        "utc": "2020-04-05 13:23",
+        "relative_orbit": 71,
+        "pass": "ASCENDING"
+      },
+      {
+        "utc": "2020-04-11 01:29",
+        "relative_orbit": 151,
+        "pass": "DESCENDING"
+      },
+      {
+        "utc": "2020-04-16 01:38",
+        "relative_orbit": 49,
+        "pass": "DESCENDING"
+      },
+      {
+        "utc": "2020-04-17 13:23",
+        "relative_orbit": 71,
+        "pass": "ASCENDING"
+      },
+      {
+        "utc": "2020-04-23 01:29",
+        "relative_orbit": 151,
+        "pass": "DESCENDING"
+      },
+      {
+        "utc": "2020-04-28 01:38",
+        "relative_orbit": 49,
+        "pass": "DESCENDING"
+      },
+      {
+        "utc": "2020-04-29 13:23",
+        "relative_orbit": 71,
+        "pass": "ASCENDING"
+      },
+      {
+        "utc": "2020-05-05 01:29",
+        "relative_orbit": 151,
+        "pass": "DESCENDING"
+      },
+      {
+        "utc": "2020-05-10 01:38",
+        "relative_orbit": 49,
+        "pass": "DESCENDING"
+      },
+      {
+        "utc": "2020-05-11 13:23",
+        "relative_orbit": 71,
+        "pass": "ASCENDING"
+      },
+      {
+        "utc": "2020-05-17 01:29",
+        "relative_orbit": 151,
+        "pass": "DESCENDING"
+      },
+      {
+        "utc": "2020-05-22 01:38",
+        "relative_orbit": 49,
+        "pass": "DESCENDING"
+      },
+      {
+        "utc": "2020-05-23 13:23",
+        "relative_orbit": 71,
+        "pass": "ASCENDING"
+      },
+      {
+        "utc": "2020-05-29 01:29",
+        "relative_orbit": 151,
+        "pass": "DESCENDING"
+      },
+      {
+        "utc": "2020-06-03 01:38",
+        "relative_orbit": 49,
+        "pass": "DESCENDING"
+      },
+      {
+        "utc": "2020-06-04 13:23",
+        "relative_orbit": 71,
+        "pass": "ASCENDING"
+      },
+      {
+        "utc": "2020-06-10 01:29",
+        "relative_orbit": 151,
+        "pass": "DESCENDING"
+      }
+    ],
+    "first_acquisition_after_breach": "2020-05-05 01:29",
+    "rainfall_imerg_v07": [
+      {
+        "window": "week before the pre image",
+        "start": "2020-04-16",
+        "end": "2020-04-23",
+        "mean_mm": 0.1
+      },
+      {
+        "window": "pre image -> breach",
+        "start": "2020-04-23",
+        "end": "2020-05-01",
+        "mean_mm": 25.3
+      },
+      {
+        "window": "breach -> post image",
+        "start": "2020-05-01",
+        "end": "2020-05-05",
+        "mean_mm": 12.1
+      }
+    ],
+    "sources": [
+      "Copernicus Sentinel-1 GRD catalogue (Google Earth Engine COPERNICUS/S1_GRD)",
+      "NASA GPM IMERG Final Run V07 (Google Earth Engine NASA/GPM_L3/IMERG_V07)"
+    ]
+  },
   "attribution": [
     "Contains modified Copernicus Sentinel data [2020]",
     "ESA WorldCover 2020 (CC BY 4.0)",

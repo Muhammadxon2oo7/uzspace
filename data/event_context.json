@@ -1,0 +1,141 @@
+{
+  "generated_utc": "2026-12-05T12:44Z",
+  "region": "pilot boundary",
+  "sentinel1_acquisitions": [
+    {
+      "utc": "2020-03-18 01:29",
+      "relative_orbit": 151,
+      "pass": "DESCENDING"
+    },
+    {
+      "utc": "2020-03-23 01:38",
+      "relative_orbit": 49,
+      "pass": "DESCENDING"
+    },
+    {
+      "utc": "2020-03-24 13:23",
+      "relative_orbit": 71,
+      "pass": "ASCENDING"
+    },
+    {
+      "utc": "2020-03-30 01:29",
+      "relative_orbit": 151,
+      "pass": "DESCENDING"
+    },
+    {
+      "utc": "2020-04-04 01:38",
+      "relative_orbit": 49,
+      "pass": "DESCENDING"
+    },
+    {
+      "utc": "2020-04-05 13:23",
+      "relative_orbit": 71,
+      "pass": "ASCENDING"
+    },
+    {
+      "utc": "2020-04-11 01:29",
+      "relative_orbit": 151,
+      "pass": "DESCENDING"
+    },
+    {
+      "utc": "2020-04-16 01:38",
+      "relative_orbit": 49,
+      "pass": "DESCENDING"
+    },
+    {
+      "utc": "2020-04-17 13:23",
+      "relative_orbit": 71,
+      "pass": "ASCENDING"
+    },
+    {
+      "utc": "2020-04-23 01:29",
+      "relative_orbit": 151,
+      "pass": "DESCENDING"
+    },
+    {
+      "utc": "2020-04-28 01:38",
+      "relative_orbit": 49,
+      "pass": "DESCENDING"
+    },
+    {
+      "utc": "2020-04-29 13:23",
+      "relative_orbit": 71,
+      "pass": "ASCENDING"
+    },
+    {
+      "utc": "2020-05-05 01:29",
+      "relative_orbit": 151,
+      "pass": "DESCENDING"
+    },
+    {
+      "utc": "2020-05-10 01:38",
+      "relative_orbit": 49,
+      "pass": "DESCENDING"
+    },
+    {
+      "utc": "2020-05-11 13:23",
+      "relative_orbit": 71,
+      "pass": "ASCENDING"
+    },
+    {
+      "utc": "2020-05-17 01:29",
+      "relative_orbit": 151,
+      "pass": "DESCENDING"
+    },
+    {
+      "utc": "2020-05-22 01:38",
+      "relative_orbit": 49,
+      "pass": "DESCENDING"
+    },
+    {
+      "utc": "2020-05-23 13:23",
+      "relative_orbit": 71,
+      "pass": "ASCENDING"
+    },
+    {
+      "utc": "2020-05-29 01:29",
+      "relative_orbit": 151,
+      "pass": "DESCENDING"
+    },
+    {
+      "utc": "2020-06-03 01:38",
+      "relative_orbit": 49,
+      "pass": "DESCENDING"
+    },
+    {
+      "utc": "2020-06-04 13:23",
+      "relative_orbit": 71,
+      "pass": "ASCENDING"
+    },
+    {
+      "utc": "2020-06-10 01:29",
+      "relative_orbit": 151,
+      "pass": "DESCENDING"
+    }
+  ],
+  "first_acquisition_after_breach": "2020-05-05 01:29",
+  "rainfall_imerg_v07": [
+    {
+      "window": "week before the pre image",
+      "start": "2020-04-16",
+      "end": "2020-04-23",
+      "mean_mm": 0.1
+    },
+    {
+      "window": "pre image -> breach",
+      "start": "2020-04-23",
+      "end": "2020-05-01",
+      "mean_mm": 25.3
+    },
+    {
+      "window": "breach -> post image",
+      "start": "2020-05-01",
+      "end": "2020-05-05",
+      "mean_mm": 12.1
+    }
+  ],
+  "sources": [
+    "Copernicus Sentinel-1 GRD catalogue (Google Earth Engine COPERNICUS/S1_GRD)",
+    "NASA GPM IMERG Final Run V07 (Google Earth Engine NASA/GPM_L3/IMERG_V07)"
+  ]
+}

@@ -235,6 +235,22 @@ def export(web_dir: Path, pack, f, flood, flood_polys, exposed_roads, by_class, 
         "baselines": _csv("baseline_comparison.csv"),
         "independence": info["independence"],
     }
+    ctx_path = Path(__file__).resolve().parents[1] / "data" / "event_context.json"
+    ctx = json.loads(ctx_path.read_text()) if ctx_path.exists() else None
+    extra_rows = []
+    if ctx:
+        r = {w["window"]: w["mean_mm"] for w in ctx["rainfall_imerg_v07"]}
+        between = round(r.get("pre image -> breach", 0) + r.get("breach -> post image", 0), 1)
+        extra_rows = [
+            {"layer": "Sentinel-1 availability", "date": "2020-03-15 .. 2020-06-15",
+             "id": f"{len(ctx['sentinel1_acquisitions'])} IW passes (GEE catalogue)",
+             "matches_event": f"first pass after the breach: {ctx['first_acquisition_after_breach']} UTC",
+             "gaps": "no image 1-4 May: peak extent was not observable by Sentinel-1"},
+            {"layer": "Rainfall (context)", "date": "NASA GPM IMERG V07",
+             "id": "pilot-boundary mean",
+             "matches_event": f"{between} mm between the two images; {r.get('week before the pre image', 0)} mm the week before",
+             "gaps": "wet soil can darken radar without standing water - a false-positive risk"},
+        ]
     data_context = {
         "rows": [
             {"layer": "Sentinel-1 pre", "date": EVENT["pre"]["acquired_utc"], "id": EVENT["pre"]["scene_id"],
@@ -251,8 +267,10 @@ def export(web_dir: Path, pack, f, flood, flood_polys, exposed_roads, by_class, 
                      "date-matched totals reported alongside"},
             {"layer": "Validation reference", "date": "Sentinel-2 L2A 2020-04-19 / 2020-05-04", "id": "validation_points.csv",
              "matches_event": "1 day before the SAR pass", "gaps": "post scene 88.7 % clear in AOI; labels not expert-verified"},
+            *extra_rows,
         ],
         "independence": info["independence"],
+        "event_context": ctx,
         "attribution": [
             "Contains modified Copernicus Sentinel data [2020]",
             "ESA WorldCover 2020 (CC BY 4.0)",

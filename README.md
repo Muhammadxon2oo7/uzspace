@@ -157,7 +157,7 @@ Every row of `outputs/validation_results.csv` contains the dB values, confidence
 |---|---|
 | Flooded vegetation (double-bounce) | water under crops or trees appears **brighter** → missed (VAL-04, VAL-06) |
 | Timing: post image 4 days after the breach | shows conditions on 5 May, not the peak extent; receding water is missed (VAL-07) |
-| Wet irrigated soil | may darken without standing water → possible false positives (none on the sample) |
+| Wet soil after rain / irrigation | 37 mm of rain fell between the images; wet soil darkens radar → possible false positives. The −15 dB open-water level rejects most of it (none on the sample) |
 | Smooth surfaces (runways, asphalt, bare fields) | dark before and after → excluded by the change term |
 | Radar shadow / layover | negligible: the Syrdarya plain is flat |
 | Built-up areas | double-bounce hides water between buildings → built-up exposure is a lower bound |
@@ -178,6 +178,8 @@ Every row of `outputs/validation_results.csv` contains the dB values, confidence
 | Roads (check) | OpenStreetMap on 2020-05-01 (Overpass date query) | yes | 2020 mapping was sparser; rural tracks largely missing |
 | Settlements | OpenStreetMap `place` nodes (current), pilot boundary + 5 km | no (current OSM) | points, not outlines; 52 places, 27 inside the boundary |
 | Validation reference | Sentinel-2 L2A 2020-04-19 / 2020-05-04 | 1 day before the radar pass | labels not expert-verified |
+| Sentinel-1 availability | 22 IW passes, 15 Mar – 15 Jun 2020 | first pass after the breach is the pack's 5 May image | **no image on 1–4 May**: the peak extent was never observable by Sentinel-1 |
+| Rainfall (context) | NASA GPM IMERG V07, pilot-boundary mean | 37.4 mm between the two images (25.3 mm before the breach, 12.1 mm after); 0.1 mm the week before | wet soil can darken radar without standing water |
 
 **Independence.** Detection uses Sentinel-1 only. Sentinel-2 (2020-04-19, 2020-05-04) is not used
 anywhere in the method, so the 36-point sample check is independent of it.
@@ -293,6 +295,7 @@ server.py         dashboard + live API (Python standard library)
 scripts/check_outputs.py   submission checker
 scripts/fetch_osm_snapshot.py   OSM roads as of a given date (run once, online)
 scripts/fetch_osm_places.py     OSM settlement points (run once, online)
+scripts/fetch_event_context.py  Sentinel-1 pass list + GPM rainfall via Earth Engine (run once, online)
 tests/          unit tests on synthetic scenes (pytest)
 ```
 
