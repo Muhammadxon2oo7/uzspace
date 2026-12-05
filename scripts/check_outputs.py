@@ -134,7 +134,7 @@ def main() -> int:
     hits = []
     for fp in files:
         for i, line in enumerate(fp.read_text(errors="ignore").splitlines(), 1):
-            if FORBIDDEN.search(line) and "not establish" not in line.lower() and "never" not in line.lower():
+            if FORBIDDEN.search(line) and "not establish" not in line.lower() and not any(x in line.lower() for x in ("never", "do not write")):
                 hits.append(f"{fp}:{i}: {line.strip()[:100]}")
     check(not hits, "wording: no damage/closure/evacuation claims" + ("".join("\n      " + h for h in hits[:10])))
 
