@@ -4,7 +4,7 @@
   "drivable_roads_km": 31.89,
   "all_roads_km": 75.39,
   "roads_label": "indicative",
-  "flood_range_ha": "10339.1-10339.1",
+  "flood_range_ha": "9000.0-11239.1",
   "builtup_in_flood_ha": 40.1,
   "aoi_ha": 87612.5,
   "sample_check": {

@@ -56,14 +56,14 @@
     "vh_agreement_pct": 78.2
   },
   "timings_s": {
-    "load": 0.92,
-    "lee_filter": 3.59,
-    "flood_mask": 0.43,
-    "vectorize": 0.24,
-    "exposure": 2.54,
-    "validation": 0.1,
-    "sensitivity_baselines": 9.63,
-    "priority": 0.72
+    "load": 1.23,
+    "lee_filter": 4.1,
+    "flood_mask": 0.49,
+    "vectorize": 0.27,
+    "exposure": 3.18,
+    "validation": 0.11,
+    "sensitivity_baselines": 11.74,
+    "priority": 1.13
   },
   "independence": "Detection uses Sentinel-1 only. Sentinel-2 (2020-04-19, 2020-05-04) is not used, so the 36-point sample check is independent of the method."
 }

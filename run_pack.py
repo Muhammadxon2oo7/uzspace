@@ -73,8 +73,15 @@ def main(argv: list[str] | None = None) -> int:
     t = lap("priority", t)
 
     if args.skip_sensitivity:
+        # Reuse the tables from the last full run so ranges in the reports stay honest.
         import pandas as pd
-        sens = {"thresholds": pd.DataFrame({"dvv_drop_db": [-3.0], "flood_ha": [round(flood.area_ha, 1)]})}
+        saved = {n: args.out / f"sensitivity_{n}.csv" for n in ("thresholds", "filter", "mmu")}
+        if all(p.exists() for p in saved.values()):
+            sens = {n: pd.read_csv(p) for n, p in saved.items()}
+            print("  sensitivity: reusing tables from the previous full run")
+        else:
+            sens = {"thresholds": pd.DataFrame({"dvv_drop_db": [-3.0], "flood_ha": [round(flood.area_ha, 1)]})}
+            print("  sensitivity: skipped — ranges collapse to the frozen value (run without --skip-sensitivity)")
     info = report.write_all(args.out, pack, f, flood, polys, roads, by_class, crop_mask, val_table,
                             dev_table, prio, sens, base, diagnostics, timings)
     t = lap("write_outputs", t)

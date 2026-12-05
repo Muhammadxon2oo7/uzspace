@@ -16,8 +16,76 @@
   "sensitivity": {
     "thresholds": [
       {
+        "dvv_drop_db": -2.0,
+        "post_vv_water_db": -14.0,
+        "dev_correct": 8,
+        "dev_total": 9,
+        "flood_ha": 11815.5,
+        "frozen": false
+      },
+      {
+        "dvv_drop_db": -2.0,
+        "post_vv_water_db": -15.0,
+        "dev_correct": 8,
+        "dev_total": 9,
+        "flood_ha": 10713.1,
+        "frozen": false
+      },
+      {
+        "dvv_drop_db": -2.0,
+        "post_vv_water_db": -16.0,
+        "dev_correct": 8,
+        "dev_total": 9,
+        "flood_ha": 9232.8,
+        "frozen": false
+      },
+      {
         "dvv_drop_db": -3.0,
-        "flood_ha": 10339.1
+        "post_vv_water_db": -14.0,
+        "dev_correct": 8,
+        "dev_total": 9,
+        "flood_ha": 11239.1,
+        "frozen": false
+      },
+      {
+        "dvv_drop_db": -3.0,
+        "post_vv_water_db": -15.0,
+        "dev_correct": 8,
+        "dev_total": 9,
+        "flood_ha": 10339.1,
+        "frozen": true
+      },
+      {
+        "dvv_drop_db": -3.0,
+        "post_vv_water_db": -16.0,
+        "dev_correct": 8,
+        "dev_total": 9,
+        "flood_ha": 9000.0,
+        "frozen": false
+      },
+      {
+        "dvv_drop_db": -4.0,
+        "post_vv_water_db": -14.0,
+        "dev_correct": 7,
+        "dev_total": 9,
+        "flood_ha": 10067.9,
+        "frozen": false
+      },
+      {
+        "dvv_drop_db": -4.0,
+        "post_vv_water_db": -15.0,
+        "dev_correct": 7,
+        "dev_total": 9,
+        "flood_ha": 9446.5,
+        "frozen": false
+      },
+      {
+        "dvv_drop_db": -4.0,
+        "post_vv_water_db": -16.0,
+        "dev_correct": 7,
+        "dev_total": 9,
+        "flood_ha": 8381.5,
+        "frozen": false
       }
     ],
     "filter": [
