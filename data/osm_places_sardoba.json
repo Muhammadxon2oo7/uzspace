@@ -1,0 +1,11 @@
+{
+  "source": "OpenStreetMap contributors (ODbL) via Overpass API",
+  "overpass_base": "2026-12-05T12:11:05Z",
+  "filter": "node place in ('city', 'town', 'village', 'hamlet'), pilot boundary + 5000 m",
+  "count": 52,
+  "by_type": {
+    "village": 45,
+    "town": 5,
+    "hamlet": 2
+  }
+}
