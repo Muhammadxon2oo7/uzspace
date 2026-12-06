@@ -538,11 +538,13 @@ tests/          unit tests on synthetic scenes (pytest)
 
 ## Team
 
-<!-- TODO(team): names and roles before submission -->
+**Team E-Investment** · Challenge 1: Flood Impact Analysis
+
 | Member | Role |
 |---|---|
-| _name_ | flood model, analysis pipeline, live API |
-| _name_ | dashboard (frontend) |
+| Muhammadxon Toshpoʻlatov ([@Muhammadxon2oo7](https://github.com/Muhammadxon2oo7)) | Team leader, frontend developer: web dashboard, map and information design, EN/UZ/RU, adapter from these outputs to the web bundle |
+| Muhammadalixon Qodirov ([@Muhammadalixon-Qodirov](https://github.com/Muhammadalixon-Qodirov)) | AI/ML engineer: flood model, analysis pipeline, priority ranking, settlement access, live API (this repository) |
+| Xojiakbar Nozimjonov | Data analyst: data checks, validation and sample-check analysis, figures and limitations |
 
 ## AI disclosure
 
@@ -557,7 +559,8 @@ transparent rule above.
 | Flood model, exposure, validation, priority, reports (`hydro/`, `run_pack.py`) | — | all |
 | Live API and server (`server.py`, `hydro/live.py`) | — | all |
 | Submission checker (`scripts/`) | — | all |
-| Dashboard (`web/`) | <!-- TODO(team) --> | <!-- TODO(team) --> |
+| Status page (`web/`) | — | all |
+| Dashboard (<https://uzspace.e-investment.uz>, Next.js, separate repository) | — | all |
 
 The full commit history is public in this repository.
 
