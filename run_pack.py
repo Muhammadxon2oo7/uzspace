@@ -100,6 +100,22 @@ def main(argv: list[str] | None = None) -> int:
         timeline = tl.load(pack, flood.mask, tl_dir)
         print("  timeline: " + ", ".join(f"{r.date} {r.flood_ha:,.0f} ha" for r in timeline[0].itertuples()))
 
+    optical = None
+    op_dir = Path(__file__).resolve().parent / "data" / "optical"
+    if (op_dir / "optical.json").exists():
+        # Context only: MODIS (2-4 May) and Landsat (7-8 May) water maps (scripts/fetch_optical_context.py).
+        from hydro import optical as op
+        optical = op.load(pack, flood.mask, op_dir)
+        print("  optical: " + ", ".join(f"{r.date} {r.sensor} x{r.water_vs_radar} ({r.clear_pct_of_aoi:.0f}% clear)"
+                                        for r in optical[0].itertuples()))
+
+    # Context only: where the drop rule is blind (strong backscatter rise next to the flood).
+    from hydro import rise as rise_mod
+    rise_masks, rise_stats = rise_mod.candidates(pack, f, flood)
+    print(f"  rise candidates: vegetation {rise_stats['vegetation']['candidate_ha']:,.0f} ha, "
+          f"built-up {rise_stats['built_up']['candidate_ha']:,.0f} ha "
+          f"(x{rise_stats['vegetation']['enrichment']} vs background)")
+
     settlements = crossings = None
     if args.places and args.places.exists():
         # Optional, offline: OSM settlement points saved in data/ (scripts/fetch_osm_places.py).
@@ -130,6 +146,15 @@ def main(argv: list[str] | None = None) -> int:
                             dev_table, prio, sens, base, diagnostics, timings)
     if timeline is not None:
         timeline[0].to_csv(args.out / "flood_timeline.csv", index=False)
+    if optical is not None:
+        optical[0].to_csv(args.out / "optical_context.csv", index=False)
+    import pandas as pd
+    pd.DataFrame([{"class": k, **v} for k, v in rise_stats.items() if isinstance(v, dict)]).assign(
+        rise_db=rise_stats["rise_db"], near_m=rise_stats["near_m"], far_m=rise_stats["far_m"],
+        cropland_rise_3db_pct=rise_stats["cropland_rise_3db_pct"]).to_csv(args.out / "rise_candidates.csv", index=False)
+    report.write_binary_tif(args.out / "rise_candidates.tif",
+                            rise_masks["vegetation"].astype("uint8") + 2 * rise_masks["built_up"].astype("uint8"),
+                            pack.profile, ~pack.aoi_mask)
     if settlements is not None:
         cols = ["name", "place", "status", "isolation_confidence", "reason", "road_nodes_within_500m", "osm_id"]
         sa = settlements[cols].assign(lat=settlements.geometry.y.round(6), lon=settlements.geometry.x.round(6))
@@ -141,7 +166,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.web:
         from hydro import webexport
         webexport.export(args.out / "web", pack, f, flood, polys, roads, by_class, val_table, prio, info,
-                         settlements=settlements, crossings=crossings, timeline=timeline)
+                         settlements=settlements, crossings=crossings, timeline=timeline,
+                         optical=optical, rise_ctx=(rise_masks, rise_stats))
         t = lap("web_export", t)
 
     timings["total"] = round(time.perf_counter() - t0, 2)

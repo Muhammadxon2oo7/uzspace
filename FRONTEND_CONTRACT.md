@@ -44,6 +44,8 @@ RGBA PNGs in Web Mercator (20 m), transparent outside data. All share `meta.imag
 | `cropland_exposed` | cropland inside the flood footprint | off |
 | `dvv` | change post − pre VV: blue = drop, red = rise, ±8 dB | off |
 | `timeline_20200505`, `timeline_20200511`, `timeline_20200517`, `timeline_20200529` | water by the same rule on later dates (context, Earth Engine) | time slider |
+| `optical_modis_terra_20200502`, `_20200503`, `_20200504`, `optical_landsat7_20200507`, `optical_landsat8_20200508` | optical new water (cyan), grey = cloud / no data (context) | time slider, off |
+| `rise_vegetation`, `rise_built_up` | strong radar brightening (> 7 dB) within 500 m of the flood: possible water the drop rule cannot see (context, never counted) | off |
 | `sar_pre_vv`, `sar_post_vv` | Sentinel-1 VV greyscale, −25…0 dB | before/after slider |
 
 MapLibre example:
@@ -93,6 +95,14 @@ Road numbers must always carry the word **indicative**. Show `flood_range_ha` ne
 the same footprint over OSM as it was on the breach date. Show it as a secondary line under the road
 cards, e.g. *"On 2020 OSM: 39.4 km drivable · 45.5 km all (network then 419 km vs 833 km now)"*.
 `roads_by_class.json` rows also carry `exposed_km_osm_20200501`.
+
+`optical` (list or `null`): `[{date, sensor, resolution_m, clear_pct_of_aoi, new_water_ha_clear,
+radar_flood_ha_clear, water_vs_radar, radar_seen_pct, source, note}]` — one row per `optical_*` layer.
+Label *"context — optical, only inside clear sky"*; rows whose `note` starts with *too cloudy* should be greyed out.
+
+`rise_candidates` (object or `null`): `{rise_db, near_m, far_m, min_patch_ha, vegetation: {candidate_ha,
+rate_near_pct, rate_far_pct, enrichment, background_share_pct}, built_up: {…}, cropland_rise_3db_pct, note}`.
+Show next to the two `rise_*` layers; never add these hectares to any total.
 
 `timeline` (list or `null`): `[{date, relative_orbit, pre_date, flood_ha, official_still_flooded_pct,
 iou_with_official, nodata_in_aoi_pct, note}]` — drive a date slider over the `timeline_*` layers and

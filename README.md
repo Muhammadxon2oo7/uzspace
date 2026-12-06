@@ -25,6 +25,8 @@ draw any area, or re-run the rule with other thresholds live.
 | Roads on **OSM as of 2020-05-01** (date-matched check) | 39.44 km drivable · 45.50 km all | extra — see *Road data vs event date* |
 | Settlements whose every mapped drivable route crosses the footprint | **5 of 26** assessed | extra — see *Settlement access* |
 | Water by the same rule on 17 / 29 May | 3,021 ha / 1,417 ha | context — see *Flood recession* |
+| Independent optical check, Landsat 8 on 8 May (55 % of the area cloud-free) | 1.01 × the radar water; 75 % of radar flood pixels still wet | context — see *What the radar rule cannot see* |
+| Possible water under crops / between buildings (strong radar brightening) | 322 ha / 7 ha candidates | context, never counted |
 | Permanent-water pixels counted as new flood | **0 ha** | 584 ha of reservoir drawdown excluded |
 
 **Sample check — 36 validation points:**
@@ -104,6 +106,52 @@ reproduces the official extent with 0.80 IoU (+3.5 % area). Second, most of the 
 two weeks: three-quarters of the official footprint was dry again by 17 May. Orbit 49 (10 and
 22 May) covers only ~12 % of the pilot boundary and is left out. These maps are context layers; the
 official numbers come from the pack only.
+
+### What the radar rule cannot see — and what we did about it
+
+Every limitation below is measured, not only listed. None of these layers changes an official number.
+
+**1. Nothing between the breach and the radar pass → MODIS (2–4 May) and Landsat (7–8 May).**
+Sentinel-1 did not image the area on 1–4 May. Daily MODIS did, through broken cloud, and Landsat 7/8
+imaged it three days after the radar pass (`scripts/fetch_optical_context.py`, Earth Engine). These
+are optical sensors with their own published water tests (MODIS: NASA NRT flood rule, Nigro et al. 2014;
+Landsat: MNDWI > 0), so they also check the radar map independently. Water already present on
+30 April (same sensor family) and permanent water are removed; comparison only inside clear sky.
+
+| Date | Sensor | Cloud-free part of the area | Optical new water ÷ radar flood (same clear area) | Radar flood pixels the optical map also calls water |
+|---|---|---:|---:|---:|
+| 2 May | MODIS Terra, 250 m | 26 % | 3.16 | 29 % |
+| 3 May | MODIS Terra, 250 m | 21 % (covers 4,299 ha of the radar flood) | **1.07** | **84 %** |
+| 4 May | MODIS Terra, 250 m | 9 % | — too cloudy to interpret | — |
+| 7 May | Landsat 7, 30 m (scan gaps) | 27 % | 1.09 | 51 % |
+| 8 May | Landsat 8, 30 m | **55 %** | **1.01** | **75 %** |
+
+Reading: on 3 May, two days after the breach, MODIS saw about the same water as the radar map in the
+part it could see (×1.07, 84 % of radar flood pixels wet). On 2 May the clear patch is small and lies
+where water was still spreading. On 8 May an independent 30 m optical sensor finds 1.01 × the radar
+water and 75 % of the radar pixels still wet — between the radar's own 5 May map and its 11 May map
+(69 %), as recession predicts.
+
+**2. Water under crops or between buildings brightens the radar → rise candidates.**
+Wave and stem (or wave and wall) form a corner reflector, so VV can RISE. A rise alone is not evidence:
+crops grew between 23 April and 5 May, and 32 % of all eligible cropland rose by more than 3 dB, near
+the flood or far from it. A *strong* rise is different: rises above 7 dB are **6 × more frequent
+within 500 m of the flood than more than 3 km away** (vegetation 1.73 % vs 0.29 %; built-up 1.57 % vs
+0.24 %). We map those as candidates (`hydro/rise.py`, ≥ 0.1 ha): **322 ha** of vegetation and **7 ha**
+of built-up. About 17 % of them is what crop growth alone would produce (the far-away rate). The
+thresholds come from this near/far contrast, not from the sample points. None of the four missed
+sample points is in the layer (VAL-04 rose by 5 dB, below the strong-rise level), so the layer does
+not improve the sample check and we do not claim it does.
+
+**3. Roads mapped after 2020 → date-matched OSM** (see *Road data vs event date*).
+
+**4. What remains open.**
+* *Water between buildings.* The proper tool is the drop of interferometric **coherence** between
+  pre-event and post-event pairs of Sentinel-1 **SLC** images. Water hides the stable building signal
+  even when the image does not darken. SLC is not in Earth Engine and needs a separate processing
+  chain (e.g. ASF HyP3 coherence products), so it is our next step, not part of this submission. This
+  is also the one place where SLC would add something GRD cannot.
+* *Official road network of 2020.* Not public; OSM on 2020-05-01 is the best date-matched source we found.
 
 ### Road data vs event date
 
@@ -232,12 +280,12 @@ image pair can recover them without also mapping brightening as water.
 
 | Source | Effect on this map |
 |---|---|
-| Flooded vegetation (double-bounce) | water under crops or trees appears **brighter** → missed (VAL-04, VAL-06) |
-| Timing: post image 4 days after the breach | shows conditions on 5 May, not the peak extent; receding water is missed (VAL-07) |
+| Flooded vegetation (double-bounce) | water under crops or trees appears **brighter** → missed (VAL-04, VAL-06); strong-rise candidates mapped as context |
+| Timing: post image 4 days after the breach | shows conditions on 5 May, not the peak extent; receding water is missed (VAL-07). MODIS on 3 May sees ×1.07 in its clear part |
 | Wet soil after rain / irrigation | 37 mm of rain fell between the images; wet soil darkens radar → possible false positives. The −15 dB open-water level rejects most of it (none on the sample) |
 | Smooth surfaces (runways, asphalt, bare fields) | dark before and after → excluded by the change term |
 | Radar shadow / layover | negligible: the Syrdarya plain is flat |
-| Built-up areas | double-bounce hides water between buildings → built-up exposure is a lower bound |
+| Built-up areas | double-bounce hides water between buildings → built-up exposure is a lower bound; SLC coherence is the next step |
 | OSM roads are current, not 2020 | road totals are **indicative** |
 | 10 m WorldCover classes | cropland edges ± 1 pixel |
 
@@ -256,6 +304,7 @@ image pair can recover them without also mapping brightening as water.
 | Settlements | OpenStreetMap `place` nodes (current), pilot boundary + 5 km | no (current OSM) | points, not outlines; 52 places, 27 inside the boundary |
 | Validation reference | Sentinel-2 L2A 2020-04-19 / 2020-05-04 | 1 day before the radar pass | labels not expert-verified |
 | Sentinel-1 availability | 22 IW passes, 15 Mar – 15 Jun 2020 | first pass after the breach is the pack's 5 May image | **no image on 1–4 May**: the peak extent was never observable by Sentinel-1 |
+| Optical water (context) | MODIS Terra 2–4 May; Landsat 7 7 May, Landsat 8 8 May 2020 (Earth Engine) | the only images between the breach and the radar pass (MODIS) | clouds: 26 / 21 / 9 / 27 / 55 % clear; MODIS pixels 250 m; Landsat 7 scan gaps |
 | Rainfall (context) | NASA GPM IMERG V07, pilot-boundary mean | 37.4 mm between the two images (25.3 mm before the breach, 12.1 mm after); 0.1 mm the week before | wet soil can darken radar without standing water |
 
 **Independence.** Detection uses Sentinel-1 only. Sentinel-2 (2020-04-19, 2020-05-04) is not used
@@ -346,6 +395,8 @@ What-if results are labelled as such and never overwrite `outputs/`. Full schema
 | `outputs/exposed_cropland.tif` | binary, EPSG:32642, 10 m (255 = outside AOI) |
 | `outputs/new_flood_mask.tif`, `flood_confidence.tif` | raster mask and confidence (1 uncertain, 2 medium, 3 high) |
 | `outputs/flood_timeline.csv` | water by the same rule on 5, 11, 17 and 29 May (context, Earth Engine) |
+| `outputs/optical_context.csv` | MODIS (2–4 May) and Landsat (7–8 May) water vs the radar map, inside clear sky (context) |
+| `outputs/rise_candidates.csv`, `rise_candidates.tif` | strong radar brightening next to the flood: 1 vegetation, 2 built-up (context, never counted) |
 | `outputs/settlement_access.csv`, `settlement_access_crossings.geojson` | status of each OSM settlement and the flooded crossings that isolate it |
 | `outputs/road_exposure_osm_20200501.csv` | exposed km by class: pack roads vs OSM on the breach date |
 | `outputs/sensitivity_*.csv`, `baseline_comparison.csv`, `dev_results.csv`, `extra_metrics.csv`, `run_info.json` | evidence behind the numbers |
@@ -367,6 +418,8 @@ hydro/
   priority.py     candidate scoring and diverse selection
   network.py      settlement access: road graph, boundary exits, isolating crossings
   timeline.py     flood recession from later Sentinel-1 passes (context)
+  optical.py      MODIS / Landsat water vs the radar map (context)
+  rise.py         strong backscatter rise next to the flood: possible hidden water (context)
   report.py       template CSVs, GeoPackages, GeoTIFFs, run_info
   webexport.py    dashboard layers
   live.py         in-memory engine for the live API
@@ -378,6 +431,7 @@ scripts/fetch_osm_snapshot.py   OSM roads as of a given date (run once, online)
 scripts/fetch_osm_places.py     OSM settlement points (run once, online)
 scripts/fetch_event_context.py  Sentinel-1 pass list + GPM rainfall via Earth Engine (run once, online)
 scripts/fetch_flood_timeline.py same rule on later Sentinel-1 passes via Earth Engine (run once, online)
+scripts/fetch_optical_context.py MODIS and Landsat water maps around the event via Earth Engine (run once, online)
 tests/          unit tests on synthetic scenes (pytest)
 ```
 

@@ -29,6 +29,10 @@ COLORS = {
     "permanent_water": (13, 42, 99),
     "reservoir_rise": (255, 152, 0),
     "cropland_exposed": (255, 214, 0),
+    "rise_vegetation": (216, 27, 96),
+    "rise_built_up": (123, 31, 162),
+    "optical_water": (0, 172, 193),
+    "optical_cloud": (158, 158, 158),
     CONF_HIGH: (0, 200, 83),
     CONF_MEDIUM: (255, 193, 7),
     CONF_UNCERTAIN: (229, 57, 53),
@@ -105,7 +109,7 @@ def _records(df: pd.DataFrame) -> list[dict]:
 
 
 def export(web_dir: Path, pack, f, flood, flood_polys, exposed_roads, by_class, val_table, priority, info: dict,
-           settlements=None, crossings=None, timeline=None) -> None:
+           settlements=None, crossings=None, timeline=None, optical=None, rise_ctx=None) -> None:
     web_dir = Path(web_dir)
     (web_dir / "layers").mkdir(parents=True, exist_ok=True)
     W = _Warper(pack)
@@ -140,6 +144,18 @@ def export(web_dir: Path, pack, f, flood, flood_polys, exposed_roads, by_class, 
             layers[f"timeline_{date.replace('-', '')}"] = (
                 _solid(W.warp(mask.astype("uint8"), True).astype(bool), COLORS["flood"]),
                 f"Context: water by the same rule on {date} (Earth Engine S1 GRD, not official)")
+    if optical is not None:
+        for key, m in optical[1].items():
+            mm = W.warp(m, True)
+            rgba = _solid((mm == 1) & aoi, COLORS["optical_water"])
+            rgba[(mm == 255) & aoi] = (*COLORS["optical_cloud"], 90)
+            layers[f"optical_{key}"] = (rgba, f"Context: optical new water ({key}); grey = cloud / no data")
+    if rise_ctx is not None:
+        for cls in ("vegetation", "built_up"):
+            layers[f"rise_{cls}"] = (
+                _solid(W.warp(rise_ctx[0][cls].astype("uint8"), True).astype(bool), COLORS[f"rise_{cls}"], 230),
+                f"Context: strong backscatter rise (> {rise_ctx[1]['rise_db']:.0f} dB) within {rise_ctx[1]['near_m']:.0f} m "
+                f"of the flood, {cls.replace('_', '-')} — possible water the drop rule cannot see; never counted")
     for name, (rgba, _) in layers.items():
         _write_png(web_dir / "layers" / f"{name}.png", rgba)
 
@@ -206,6 +222,11 @@ def export(web_dir: Path, pack, f, flood, flood_polys, exposed_roads, by_class, 
                                         "(Overpass attic query). Official totals use the pack roads."}
                                if "osm_20200501_all_km" in info["extra"] else None),
         "timeline": (_records(timeline[0]) if timeline is not None else None),
+        "optical": (_records(optical[0]) if optical is not None else None),
+        "rise_candidates": ({**rise_ctx[1], "note": "Possible water under crops or between buildings (double bounce): "
+                             "the radar brightens instead of darkening. Candidates only, never added to any total; "
+                             "background_share_pct is the share that crop growth alone would explain."}
+                            if rise_ctx is not None else None),
         "settlement_access": ({
             "assessed": info["extra"]["network_places_assessed"],
             "potentially_isolated": info["extra"]["network_places_potentially_isolated"],
@@ -274,6 +295,12 @@ def export(web_dir: Path, pack, f, flood, flood_polys, exposed_roads, by_class, 
             {"layer": "Validation reference", "date": "Sentinel-2 L2A 2020-04-19 / 2020-05-04", "id": "validation_points.csv",
              "matches_event": "1 day before the SAR pass", "gaps": "post scene 88.7 % clear in AOI; labels not expert-verified"},
             *extra_rows,
+            *([{"layer": "Optical water (context)", "date": "MODIS 2-4 May 2020; Landsat 7/8 7-8 May 2020",
+                "id": "MOD09GQ/GA 061, Landsat C2 L2 (GEE)",
+                "matches_event": "MODIS is the only image between the breach and the radar pass",
+                "gaps": "clouds: " + ", ".join(f"{r.date} {r.clear_pct_of_aoi:.0f}% clear"
+                                               for r in optical[0].itertuples())
+                        + "; MODIS pixels are 250 m"}] if optical is not None else []),
         ],
         "independence": info["independence"],
         "event_context": ctx,

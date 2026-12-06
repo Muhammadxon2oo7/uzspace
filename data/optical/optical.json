@@ -1,0 +1,63 @@
+{
+  "modis_rule": "(NIR+13.5)/(red+1081.1) < 0.7 AND red < 2027 AND SWIR2 < 675.1 (Nigro et al. 2014)",
+  "landsat_rule": "MNDWI (green - SWIR1)/(green + SWIR1) > 0",
+  "values": "0 dry, 1 water, 255 cloud/no data",
+  "dates": [
+    {
+      "date": "2020-04-30",
+      "sensor": "modis_aqua",
+      "role": "pre",
+      "resolution_m": 250,
+      "source": "MYD09GQ/MYD09GA.061 2020-04-30",
+      "file": "modis_aqua_20200430.tif"
+    },
+    {
+      "date": "2020-05-02",
+      "sensor": "modis_terra",
+      "role": "post",
+      "resolution_m": 250,
+      "source": "MOD09GQ/MOD09GA.061 2020-05-02",
+      "file": "modis_terra_20200502.tif"
+    },
+    {
+      "date": "2020-05-03",
+      "sensor": "modis_terra",
+      "role": "post",
+      "resolution_m": 250,
+      "source": "MOD09GQ/MOD09GA.061 2020-05-03",
+      "file": "modis_terra_20200503.tif"
+    },
+    {
+      "date": "2020-05-04",
+      "sensor": "modis_terra",
+      "role": "post",
+      "resolution_m": 250,
+      "source": "MOD09GQ/MOD09GA.061 2020-05-04",
+      "file": "modis_terra_20200504.tif"
+    },
+    {
+      "date": "2020-04-30",
+      "sensor": "landsat7",
+      "role": "pre",
+      "resolution_m": 30,
+      "source": "LE07_L2SP_154032_20200430_20200820_02_T1",
+      "file": "landsat7_20200430.tif"
+    },
+    {
+      "date": "2020-05-07",
+      "sensor": "landsat7",
+      "role": "post",
+      "resolution_m": 30,
+      "source": "LE07_L2SP_155032_20200507_20200820_02_T1",
+      "file": "landsat7_20200507.tif"
+    },
+    {
+      "date": "2020-05-08",
+      "sensor": "landsat8",
+      "role": "post",
+      "resolution_m": 30,
+      "source": "LC08_L2SP_154032_20200508_20200820_02_T1",
+      "file": "landsat8_20200508.tif"
+    }
+  ]
+}
