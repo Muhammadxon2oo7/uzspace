@@ -139,6 +139,11 @@
       "id": "rise_built_up",
       "url": "layers/rise_built_up.png",
       "description": "Context: strong backscatter rise (> 7 dB) within 500 m of the flood, built-up — possible water the drop rule cannot see; never counted"
+    },
+    {
+      "id": "coherence_built_up",
+      "url": "layers/coherence_built_up.png",
+      "description": "Context: built-up land whose radar coherence collapsed between the breach and 5 May (Sentinel-1 SLC, NASA HyP3) — possible water between buildings; never counted"
     }
   ],
   "vectors": {

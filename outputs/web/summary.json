@@ -134,6 +134,68 @@
       "note": "after the radar pass (independent optical check)"
     }
   ],
+  "coherence": {
+    "stable_min": 0.5,
+    "lost_max": 0.3,
+    "min_patch_ha": 0.1,
+    "pixel_m": 40,
+    "pairs": [
+      "20200411_20200423",
+      "20200423_20200505"
+    ],
+    "candidate_ha": 437.4,
+    "candidate_within_500m_ha": 283.4,
+    "built_up_dry_ha": 2193.6,
+    "built_up_in_flood_loss_pct": 75.8,
+    "built_up_far_rate_pct": 1.5,
+    "background_ha": 32.9,
+    "cropland_far_rate_pct": 12.5,
+    "flood_map_loss_pct": 64.2,
+    "profile": [
+      {
+        "from_m": 0,
+        "to_m": 100,
+        "built_up_ha": 180.3,
+        "median_reference": 0.76,
+        "median_co_event": 0.26,
+        "loss_pct": 57.5
+      },
+      {
+        "from_m": 100,
+        "to_m": 300,
+        "built_up_ha": 286.4,
+        "median_reference": 0.8,
+        "median_co_event": 0.32,
+        "loss_pct": 43.2
+      },
+      {
+        "from_m": 300,
+        "to_m": 1000,
+        "built_up_ha": 662.0,
+        "median_reference": 0.83,
+        "median_co_event": 0.48,
+        "loss_pct": 28.4
+      },
+      {
+        "from_m": 1000,
+        "to_m": 3000,
+        "built_up_ha": 510.1,
+        "median_reference": 0.83,
+        "median_co_event": 0.73,
+        "loss_pct": 7.5
+      },
+      {
+        "from_m": 3000,
+        "to_m": null,
+        "built_up_ha": 554.8,
+        "median_reference": 0.82,
+        "median_co_event": 0.77,
+        "loss_pct": 1.5
+      }
+    ],
+    "valid_pct_of_aoi": 96.5,
+    "note": "Built-up land that was stable (coherence >= 0.5, 11-23 April) and lost it (< 0.3, 23 April - 5 May): possible water between buildings, including water that drained before 5 May. Candidates only, never added to any total."
+  },
   "rise_candidates": {
     "rise_db": 7.0,
     "near_m": 500.0,
