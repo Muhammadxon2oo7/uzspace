@@ -8,6 +8,11 @@ cropland (ha), roads (km, by OSM class) and a **ranked list of places to check f
 offline on an ordinary laptop CPU in about a minute, and a local server lets an expert query any pixel,
 draw any area, or re-run the rule with other thresholds live.
 
+**Live dashboard:** <https://uzspace.e-investment.uz> — interactive map with the pre/post SAR images and
+their dates, the new-flood layer with permanent water removed, the four totals, the priority list and
+the 36-point check. **Live API:** <https://uzspace-api.e-investment.uz> (status page, pixel inspector,
+user-drawn areas, what-if thresholds, downloads). Both show the files in `outputs/` of this repository.
+
 > **Interpretation rule.** An asset inside the mapped flood footprint is *potentially exposed*.
 > This does not establish confirmed damage, road closure, or the presence of people.
 
@@ -455,7 +460,7 @@ hydro/
   live.py         in-memory engine for the live API
 run_pack.py       one-command pipeline
 server.py         status page + data + live API (Python standard library)
-web/index.html    API status page (the dashboard itself is built by the frontend team)
+web/index.html    API status page (the dashboard at https://uzspace.e-investment.uz is a separate frontend that reads outputs/)
 scripts/check_outputs.py   submission checker
 scripts/fetch_osm_snapshot.py   OSM roads as of a given date (run once, online)
 scripts/fetch_osm_places.py     OSM settlement points (run once, online)
