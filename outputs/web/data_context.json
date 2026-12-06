@@ -55,6 +55,13 @@
       "id": "pilot-boundary mean",
       "matches_event": "37.4 mm between the two images; 0.1 mm the week before",
       "gaps": "wet soil can darken radar without standing water - a false-positive risk"
+    },
+    {
+      "layer": "Optical water (context)",
+      "date": "MODIS 2-4 May 2020; Landsat 7/8 7-8 May 2020",
+      "id": "MOD09GQ/GA 061, Landsat C2 L2 (GEE)",
+      "matches_event": "MODIS is the only image between the breach and the radar pass",
+      "gaps": "clouds: 2020-05-02 26% clear, 2020-05-03 21% clear, 2020-05-04 9% clear, 2020-05-07 27% clear, 2020-05-08 55% clear; MODIS pixels are 250 m"
     }
   ],
   "independence": "Detection uses Sentinel-1 only. Sentinel-2 (2020-04-19, 2020-05-04) is not used, so the 36-point sample check is independent of the method.",

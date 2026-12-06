@@ -104,6 +104,41 @@
       "id": "timeline_20200529",
       "url": "layers/timeline_20200529.png",
       "description": "Context: water by the same rule on 2020-05-29 (Earth Engine S1 GRD, not official)"
+    },
+    {
+      "id": "optical_modis_terra_20200502",
+      "url": "layers/optical_modis_terra_20200502.png",
+      "description": "Context: optical new water (modis_terra_20200502); grey = cloud / no data"
+    },
+    {
+      "id": "optical_modis_terra_20200503",
+      "url": "layers/optical_modis_terra_20200503.png",
+      "description": "Context: optical new water (modis_terra_20200503); grey = cloud / no data"
+    },
+    {
+      "id": "optical_modis_terra_20200504",
+      "url": "layers/optical_modis_terra_20200504.png",
+      "description": "Context: optical new water (modis_terra_20200504); grey = cloud / no data"
+    },
+    {
+      "id": "optical_landsat7_20200507",
+      "url": "layers/optical_landsat7_20200507.png",
+      "description": "Context: optical new water (landsat7_20200507); grey = cloud / no data"
+    },
+    {
+      "id": "optical_landsat8_20200508",
+      "url": "layers/optical_landsat8_20200508.png",
+      "description": "Context: optical new water (landsat8_20200508); grey = cloud / no data"
+    },
+    {
+      "id": "rise_vegetation",
+      "url": "layers/rise_vegetation.png",
+      "description": "Context: strong backscatter rise (> 7 dB) within 500 m of the flood, vegetation — possible water the drop rule cannot see; never counted"
+    },
+    {
+      "id": "rise_built_up",
+      "url": "layers/rise_built_up.png",
+      "description": "Context: strong backscatter rise (> 7 dB) within 500 m of the flood, built-up — possible water the drop rule cannot see; never counted"
     }
   ],
   "vectors": {

@@ -72,6 +72,90 @@
       "note": "same orbit as the official pair"
     }
   ],
+  "optical": [
+    {
+      "date": "2020-05-02",
+      "sensor": "MODIS Terra",
+      "resolution_m": 250,
+      "clear_pct_of_aoi": 26.3,
+      "new_water_ha_clear": 866.5,
+      "radar_flood_ha_clear": 274.6,
+      "water_vs_radar": 3.16,
+      "radar_seen_pct": 29.4,
+      "source": "MOD09GQ/MOD09GA.061 2020-05-02",
+      "note": "before the radar pass (closer to the peak)"
+    },
+    {
+      "date": "2020-05-03",
+      "sensor": "MODIS Terra",
+      "resolution_m": 250,
+      "clear_pct_of_aoi": 21.3,
+      "new_water_ha_clear": 4590.6,
+      "radar_flood_ha_clear": 4299.0,
+      "water_vs_radar": 1.07,
+      "radar_seen_pct": 84.3,
+      "source": "MOD09GQ/MOD09GA.061 2020-05-03",
+      "note": "before the radar pass (closer to the peak)"
+    },
+    {
+      "date": "2020-05-04",
+      "sensor": "MODIS Terra",
+      "resolution_m": 250,
+      "clear_pct_of_aoi": 9.2,
+      "new_water_ha_clear": 93.8,
+      "radar_flood_ha_clear": 230.6,
+      "water_vs_radar": 0.41,
+      "radar_seen_pct": 13.8,
+      "source": "MOD09GQ/MOD09GA.061 2020-05-04",
+      "note": "too cloudy to interpret (< 15 % of the pilot area clear)"
+    },
+    {
+      "date": "2020-05-07",
+      "sensor": "Landsat 7",
+      "resolution_m": 30,
+      "clear_pct_of_aoi": 26.6,
+      "new_water_ha_clear": 406.3,
+      "radar_flood_ha_clear": 373.8,
+      "water_vs_radar": 1.09,
+      "radar_seen_pct": 50.5,
+      "source": "LE07_L2SP_155032_20200507_20200820_02_T1",
+      "note": "after the radar pass (independent optical check)"
+    },
+    {
+      "date": "2020-05-08",
+      "sensor": "Landsat 8",
+      "resolution_m": 30,
+      "clear_pct_of_aoi": 54.8,
+      "new_water_ha_clear": 5927.8,
+      "radar_flood_ha_clear": 5894.5,
+      "water_vs_radar": 1.01,
+      "radar_seen_pct": 74.8,
+      "source": "LC08_L2SP_154032_20200508_20200820_02_T1",
+      "note": "after the radar pass (independent optical check)"
+    }
+  ],
+  "rise_candidates": {
+    "rise_db": 7.0,
+    "near_m": 500.0,
+    "far_m": 3000.0,
+    "min_patch_ha": 0.1,
+    "vegetation": {
+      "candidate_ha": 321.6,
+      "rate_near_pct": 1.73,
+      "rate_far_pct": 0.29,
+      "enrichment": 6.0,
+      "background_share_pct": 17.0
+    },
+    "built_up": {
+      "candidate_ha": 7.2,
+      "rate_near_pct": 1.57,
+      "rate_far_pct": 0.24,
+      "enrichment": 6.5,
+      "background_share_pct": 15.0
+    },
+    "cropland_rise_3db_pct": 32.4,
+    "note": "Possible water under crops or between buildings (double bounce): the radar brightens instead of darkening. Candidates only, never added to any total; background_share_pct is the share that crop growth alone would explain."
+  },
   "settlement_access": {
     "assessed": 26,
     "potentially_isolated": 5,

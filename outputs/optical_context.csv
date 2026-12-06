@@ -1,0 +1,6 @@
+date,sensor,resolution_m,clear_pct_of_aoi,new_water_ha_clear,radar_flood_ha_clear,water_vs_radar,radar_seen_pct,source,note
+2020-05-02,MODIS Terra,250,26.3,866.5,274.6,3.16,29.4,MOD09GQ/MOD09GA.061 2020-05-02,before the radar pass (closer to the peak)
+2020-05-03,MODIS Terra,250,21.3,4590.6,4299.0,1.07,84.3,MOD09GQ/MOD09GA.061 2020-05-03,before the radar pass (closer to the peak)
+2020-05-04,MODIS Terra,250,9.2,93.8,230.6,0.41,13.8,MOD09GQ/MOD09GA.061 2020-05-04,too cloudy to interpret (< 15 % of the pilot area clear)
+2020-05-07,Landsat 7,30,26.6,406.3,373.8,1.09,50.5,LE07_L2SP_155032_20200507_20200820_02_T1,after the radar pass (independent optical check)
+2020-05-08,Landsat 8,30,54.8,5927.8,5894.5,1.01,74.8,LC08_L2SP_154032_20200508_20200820_02_T1,after the radar pass (independent optical check)
