@@ -89,6 +89,9 @@ def main(argv: list[str] | None = None) -> int:
     t = lap("validation", t)
 
     sens = {} if args.skip_sensitivity else sensitivity.run_all(pack, f)
+    otsu = sensitivity.otsu_crosscheck(pack, f)
+    print("  Otsu cross-check: " + "; ".join(f"{r.rule}: dVV<{r.dvv_drop_db}, post<{r.post_vv_water_db} -> {r.flood_ha:,.0f} ha"
+                                            for r in otsu.itertuples()))
     base = baselines.run_baselines(pack, f)
     t = lap("sensitivity_baselines", t)
 
@@ -144,6 +147,7 @@ def main(argv: list[str] | None = None) -> int:
             print("  sensitivity: skipped — ranges collapse to the frozen value (run without --skip-sensitivity)")
     info = report.write_all(args.out, pack, f, flood, polys, roads, by_class, crop_mask, val_table,
                             dev_table, prio, sens, base, diagnostics, timings)
+    otsu.to_csv(args.out / "otsu_crosscheck.csv", index=False)
     if timeline is not None:
         timeline[0].to_csv(args.out / "flood_timeline.csv", index=False)
     if optical is not None:
@@ -156,7 +160,8 @@ def main(argv: list[str] | None = None) -> int:
                             rise_masks["vegetation"].astype("uint8") + 2 * rise_masks["built_up"].astype("uint8"),
                             pack.profile, ~pack.aoi_mask)
     if settlements is not None:
-        cols = ["name", "place", "status", "isolation_confidence", "reason", "road_nodes_within_500m", "osm_id"]
+        cols = ["name", "place", "status", "isolation_confidence", "robust_to_assumptions", "isolated_r250m",
+                "isolated_r1000m", "isolated_all_road_classes", "reason", "road_nodes_within_500m", "osm_id"]
         sa = settlements[cols].assign(lat=settlements.geometry.y.round(6), lon=settlements.geometry.x.round(6))
         sa.to_csv(args.out / "settlement_access.csv", index=False)
         (args.out / "settlement_access_crossings.geojson").unlink(missing_ok=True)

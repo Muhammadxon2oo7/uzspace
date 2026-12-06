@@ -113,6 +113,8 @@ def main() -> int:
         check(abs(ha - float(val["potentially_exposed_cropland"])) < 0.2, "exposed_cropland.tif area == summary cropland")
 
     # priority
+    fe = gpd.read_file(o / "new_flood_extent.gpkg")
+    check(bool(fe.is_valid.all()), "flood extent: every polygon is a valid geometry")
     pl = pd.read_csv(o / "priority_locations.csv")
     cols = ["location_id", "lat", "lon", "asset_type", "priority_rank", "priority_reason", "confidence", "notes"]
     check(list(pl.columns) == cols, "priority: template columns in order")

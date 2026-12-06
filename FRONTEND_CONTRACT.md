@@ -69,8 +69,8 @@ for (const l of meta.layers) {
 | `roads_exposed.geojson` | 140 | `osm_id`, `highway`, `is_drivable`, `name`, `exposed_km` |
 | `roads_all.geojson` | 1 263 | `osm_id`, `highway`, `is_drivable`, `name` (context, thin grey) |
 | `priority.geojson` | 12 | `location_id`, `lat`, `lon`, `asset_type`, `priority_rank`, `priority_reason`, `confidence`, `notes`, `score`, `reason_parts`, `evidence` (see below) |
-| `settlements.geojson` | 52 | `osm_id`, `name`, `place`, `status` (`connected` / `potentially_isolated` / `not_assessed`), `isolation_confidence` (`high`/`medium`/`""`), `reason` |
-| `isolating_crossings.geojson` | 42 | `place`, `osm_id`, `highway`, `road_name`, `flooded_m`, `isolation_confidence` — flooded road crossings on every route out of an isolated settlement |
+| `settlements.geojson` | 52 | `osm_id`, `name`, `place`, `status` (`connected` / `potentially_isolated` / `not_assessed`), `robust_to_assumptions`, `isolation_confidence` (`high`/`medium`/`""`), `reason` |
+| `isolating_crossings.geojson` | 42 | `place`, `osm_id`, `highway`, `road_name`, `flooded_m`, `isolation_confidence`, `alone_cuts_off` (closing this road alone cuts the place off), `crossings_for_place` — flooded road crossings on every route out of an isolated settlement |
 | `validation.geojson` | 36 | `point_id`, `suggested_label`, `model_output`, `category`, `dVV_db`, `dVH_db`, `post_vv_db`, `post_vh_db`, `worldcover_class`, `confidence`, `stratum`, `notes`, `note_code` |
 
 `asset_type` ∈ `road | cropland | settlement_edge | mixed`; `confidence` ∈ `high | medium | uncertain`;
@@ -108,7 +108,8 @@ Show next to the two `rise_*` layers; never add these hectares to any total.
 iou_with_official, nodata_in_aoi_pct, note}]` — drive a date slider over the `timeline_*` layers and
 label it *"context — not official"*. The 5 May row is the calibration against the official map.
 
-`settlement_access` (object or `null`): `{assessed, potentially_isolated, names[], note}` — show as a card
+`settlement_access` (object or `null`): `{assessed, potentially_isolated, names[], robust_names[], note}`
+(`robust_names`: the result holds for every search radius and road-class assumption tested — show these first) — show as a card
 *"5 settlements: every mapped route out crosses the flood — check first"* and style
 `settlements.geojson` by `status` (magenta = potentially isolated). Both files are listed in `meta.vectors`
 only when present.
@@ -132,7 +133,8 @@ only when present.
 
   | `code` | fields | English clause |
   |---|---|---|
-  | `every_route_out` | `places[]`, `confidence` (`high`/`medium`) | on every mapped drivable route out of … (… isolation confidence) |
+  | `every_route_out` | `places[]`, `confidence` (`high`/`medium`) | on every mapped drivable route out of … (… isolation confidence) — only when closing this one road cuts the place off |
+| `one_of_crossings` | `places[]` (one), `crossings` (N), `confidence` | one of N flooded crossings around …: every mapped drivable route out uses at least one of them (… isolation confidence) |
   | `road_in_flood` | `highway`, `name` (may be `""`), `km` | trunk road 'name': 0.08 km of this way inside the flood |
   | `road_within_150m` | `highway`, `km` | secondary road within 150 m (0.40 km exposed) |
   | `cropland_block` | `ha` | contiguous exposed cropland block 412.3 ha |

@@ -5,6 +5,7 @@ from __future__ import annotations
 import geopandas as gpd
 import numpy as np
 from rasterio.features import shapes
+from shapely import make_valid
 from shapely.geometry import shape
 
 from .config import CRS_ANALYSIS, HA_PER_PIXEL
@@ -15,7 +16,10 @@ def mask_to_polygons(pack: Pack, mask: np.ndarray, confidence: np.ndarray | None
     """One polygon per connected patch (8-connectivity), with id, area and confidence share."""
     geoms, values = [], []
     for geom, val in shapes(mask.astype("uint8"), mask=mask, transform=pack.transform, connectivity=8):
-        geoms.append(shape(geom))
+        g = shape(geom)
+        # 8-connected patches can touch themselves at a pixel corner (ring self-intersection).
+        # make_valid keeps the area and gives GIS tools a valid (multi)polygon.
+        geoms.append(g if g.is_valid else make_valid(g))
         values.append(val)
     gdf = gpd.GeoDataFrame({"geometry": geoms}, crs=CRS_ANALYSIS)
     gdf["area_ha"] = (gdf.area / 10_000).round(3)

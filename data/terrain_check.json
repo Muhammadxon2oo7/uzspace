@@ -1,0 +1,50 @@
+{
+  "sources": {
+    "hand": "MERIT Hydro v1.0.1 hnd (90 m)",
+    "elevation": "Copernicus DEM GLO-30"
+  },
+  "percentiles": [
+    5,
+    25,
+    50,
+    75,
+    95
+  ],
+  "hand_m": {
+    "flood": [
+      0.0,
+      0.3,
+      0.6,
+      0.9,
+      1.8
+    ],
+    "not_flooded": [
+      0.1,
+      0.3,
+      0.6,
+      1.1,
+      2.1
+    ]
+  },
+  "elevation_m": {
+    "flood": [
+      262.1,
+      263.2,
+      264.6,
+      265.8,
+      275.3
+    ],
+    "not_flooded": [
+      266.2,
+      268.6,
+      272.8,
+      278.5,
+      285.8
+    ]
+  },
+  "hand_above_5m_pct": {
+    "flood": 0.1,
+    "not_flooded": 0.39
+  },
+  "flood_ha_checked": 10339.1
+}

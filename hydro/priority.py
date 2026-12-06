@@ -16,7 +16,8 @@ Transparent score (weights published in the README):
         + 0.25 * flood_share     share of flooded pixels within 500 m (how surrounded by water)
         + 0.20 * builtup_near    min(1, built-up ha within 300 m / 5 ha)
         + 0.20 * confidence      high 1.0, medium 0.6, uncertain 0.3
-        + isolation bonus        +0.15 (high) / +0.10 (medium) if the road is on every mapped route out of a settlement
+        + isolation bonus        +0.15 (high) / +0.10 (medium) if closing this road alone cuts a settlement off,
+                                 +0.05 if it is one of several flooded crossings that together do
 
 Selection: candidates closer than 500 m to an already chosen one are skipped, at most one
 location per OSM way and two per named road, and each candidate type gets a small quota (roads 4, cropland 3,
@@ -41,7 +42,8 @@ from .io import Pack
 
 W_ROAD, W_PATCH, W_BUILT, W_CONF = 0.35, 0.25, 0.20, 0.20
 # Bonus for a flooded crossing on every mapped route out of a settlement (hydro/network.py), by isolation confidence.
-ISOLATION_BONUS = {"high": 0.15, "medium": 0.10}
+ISOLATION_BONUS = {"high": 0.15, "medium": 0.10}   # the way alone cuts the settlement off
+CUT_SET_BONUS = 0.05                                # one of several crossings that together do
 ROAD_WEIGHT = {
     "motorway": 1.0, "trunk": 1.0, "primary": 1.0, "motorway_link": 1.0, "trunk_link": 1.0, "primary_link": 1.0,
     "secondary": 0.8, "secondary_link": 0.8, "tertiary": 0.6, "tertiary_link": 0.6,
@@ -115,13 +117,20 @@ def build_candidates(pack: Pack, flood: FloodResult, exposed_roads: gpd.GeoDataF
 
 
 def _isolation_index(isolating: gpd.GeoDataFrame | None) -> dict:
-    """osm_id -> (sorted settlement names, best isolation confidence)."""
+    """osm_id -> (sorted settlement names, best isolation confidence, detail per settlement).
+
+    detail: [{"place", "alone": this way alone cuts the place off, "n": flooded crossings around it}]
+    """
     if isolating is None or not len(isolating):
         return {}
     out = {}
     for osm_id, grp in isolating.groupby("osm_id"):
         confs = set(grp["isolation_confidence"])
-        out[osm_id] = (sorted(set(grp["place"])), "high" if "high" in confs else "medium")
+        g = grp.drop_duplicates("place").sort_values("place")
+        alone = g["alone_cuts_off"] if "alone_cuts_off" in g else [False] * len(g)
+        n = g["crossings_for_place"] if "crossings_for_place" in g else [0] * len(g)
+        detail = [{"place": pl, "alone": bool(a), "n": int(k)} for pl, a, k in zip(g["place"], alone, n)]
+        out[osm_id] = (sorted(set(grp["place"])), "high" if "high" in confs else "medium", detail)
     return out
 
 
@@ -167,10 +176,12 @@ def score_candidates(pack: Pack, flood: FloodResult, cands: pd.DataFrame,
             conf = CONF_UNCERTAIN
 
         score = W_ROAD * road_w + W_PATCH * patch_score + W_BUILT * built_score + W_CONF * CONF_SCORE[conf]
-        places, iso_conf = iso.get(c.get("osm_id"), ([], "")) if c.source == "road" else ([], "")
-        score += ISOLATION_BONUS.get(iso_conf, 0.0)
+        places, iso_conf, iso_detail = iso.get(c.get("osm_id"), ([], "", [])) if c.source == "road" else ([], "", [])
+        alone = any(d["alone"] for d in iso_detail)
+        score += ISOLATION_BONUS.get(iso_conf, 0.0) if alone else (CUT_SET_BONUS if places else 0.0)
         recs.append({**c.to_dict(), "road_w": road_w, "near_highway": best_hw, "near_road_m": best_len,
                      "isolates": ", ".join(places), "isolation_confidence": iso_conf,
+                     "isolation_detail": json.dumps(iso_detail, ensure_ascii=False), "isolates_alone": alone,
                      "patch_ha": patch * HA_PER_PIXEL, "flood_share_500m": patch_score, "builtup_ha_300m": built_ha,
                      "conf_code": conf, "score": round(score, 4)})
     return pd.DataFrame(recs).sort_values("score", ascending=False).reset_index(drop=True)
@@ -190,15 +201,24 @@ def _reason_parts(row) -> list[tuple[dict, str]]:
     """(machine-readable clause, English text) pairs; the English join is `priority_reason`.
 
     Codes let a translated UI rebuild the sentence without parsing English:
-    every_route_out, road_in_flood, road_within_150m, cropland_block, builtup_margin,
+    every_route_out, one_of_crossings, road_in_flood, road_within_150m, cropland_block, builtup_margin,
     uncertain_zone, share_500m, builtup_300m.
     """
     parts = []
     if getattr(row, "isolates", ""):
-        parts.append(({"code": "every_route_out", "places": row.isolates.split(", "),
-                       "confidence": row.isolation_confidence},
-                      f"on every mapped drivable route out of {row.isolates} "
-                      f"({row.isolation_confidence} isolation confidence)"))
+        detail = json.loads(getattr(row, "isolation_detail", "") or "[]") or \
+            [{"place": pl, "alone": True, "n": 1} for pl in row.isolates.split(", ")]
+        sole = [d["place"] for d in detail if d["alone"]]
+        shared = [d for d in detail if not d["alone"]]
+        if sole:  # closing this one way cuts the settlement off: the strong statement is true
+            parts.append(({"code": "every_route_out", "places": sole, "confidence": row.isolation_confidence},
+                          f"on every mapped drivable route out of {', '.join(sole)} "
+                          f"({row.isolation_confidence} isolation confidence)"))
+        for d in shared:  # one member of a cut set: every route uses at least one of the n crossings
+            parts.append(({"code": "one_of_crossings", "places": [d["place"]], "crossings": d["n"],
+                           "confidence": row.isolation_confidence},
+                          f"one of {d['n']} flooded crossings around {d['place']}: every mapped drivable route "
+                          f"out uses at least one of them ({row.isolation_confidence} isolation confidence)"))
     if row.source == "road":
         name = row.road_name if isinstance(row.road_name, str) and row.road_name else ""
         km = round(row.clipped_m / 1000, 2)
@@ -258,7 +278,10 @@ def select(scored: pd.DataFrame, n: int = 12) -> pd.DataFrame:
 
     if "isolates" in scored:  # one crossing per isolated settlement group, best score first
         seen: set[str] = set()
-        for i in np.flatnonzero(scored["isolates"].fillna("").astype(str).str.len().to_numpy() > 0):
+        has = np.flatnonzero(scored["isolates"].fillna("").astype(str).str.len().to_numpy() > 0)
+        if "isolates_alone" in scored:  # crossings that alone cut a settlement off come first
+            has = has[np.argsort(~scored["isolates_alone"].to_numpy()[has].astype(bool), kind="stable")]
+        for i in has:
             if len(chosen) == ISOLATION_QUOTA:
                 break
             names_i = set(scored["isolates"].iloc[i].split(", "))

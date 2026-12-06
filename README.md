@@ -5,7 +5,7 @@
 Toshqin maps **likely new flooding** from a Sentinel-1 pre/post pair, keeps it separate from
 permanent water and from the reservoir drawdown, and turns the flood footprint into **potentially exposed**
 cropland (ha), roads (km, by OSM class) and a **ranked list of places to check first**. Everything runs
-offline on an ordinary laptop CPU in about 25 seconds, and a local server lets an expert query any pixel,
+offline on an ordinary laptop CPU in about a minute, and a local server lets an expert query any pixel,
 draw any area, or re-run the rule with other thresholds live.
 
 > **Interpretation rule.** An asset inside the mapped flood footprint is *potentially exposed*.
@@ -23,7 +23,7 @@ draw any area, or re-run the rule with other thresholds live.
 | Potentially exposed roads, all classes | **75.39 km** | *indicative*; 39.28 km of this is `track` |
 | Built-up land inside the footprint | 40.1 ha | extra, not in the template |
 | Roads on **OSM as of 2020-05-01** (date-matched check) | 39.44 km drivable · 45.50 km all | extra — see *Road data vs event date* |
-| Settlements whose every mapped drivable route crosses the footprint | **5 of 26** assessed | extra — see *Settlement access* |
+| Settlements whose every mapped drivable route crosses the footprint | **5 of 26** assessed; **1 (Baliqchi)** holds under every assumption tested | extra — see *Settlement access* |
 | Water by the same rule on 17 / 29 May | 3,021 ha / 1,417 ha | context — see *Flood recession* |
 | Independent optical check, Landsat 8 on 8 May (55 % of the area cloud-free) | 1.01 × the radar water; 75 % of radar flood pixels still wet | context — see *What the radar rule cannot see* |
 | Possible water under crops / between buildings (strong radar brightening) | 322 ha / 7 ha candidates | context, never counted |
@@ -54,9 +54,9 @@ These counts describe the checked sample only. They are not an area-wide accurac
 
 | Rank | Type | Why |
 |---|---|---|
-| FL-001 | road | trunk road "Toshkent-Jizzax road", 0.08 km inside the flood, 52 % of the 500 m surroundings flooded; on every mapped route out of Yangi O'zbekiston |
-| FL-002 | mixed | same trunk road, 0.27 km inside the flood, built-up land nearby; on every mapped route out of Yangi O'zbekiston |
-| FL-003 | road | unclassified road, 0.60 km inside the flood, 82 % of surroundings flooded; on every mapped route out of **Baliqchi** (high isolation confidence) |
+| FL-001 | mixed | trunk road "Toshkent-Jizzax road", 0.27 km inside the flood, built-up land nearby; one of 18 flooded crossings around Yangi O'zbekiston |
+| FL-002 | road | unclassified road, 4.56 km inside the flood, 72 % of the 500 m surroundings flooded; **closing this one road cuts Baliqchi off** (every mapped drivable route out uses it) |
+| FL-003 | road | same trunk road at a second place, 0.26 km inside the flood, 50 % of surroundings flooded |
 
 ### Settlement access — "check these first"
 
@@ -72,14 +72,24 @@ out of the pilot area without crossing the flood footprint?** (`hydro/network.py
 
 | Settlement | Type | Isolation confidence | Why |
 |---|---|---|---|
-| Baliqchi | village | **high** | surrounded by the flood; the result holds even if crossings shorter than 50 m are ignored |
-| Shodlik | town | medium | routes cross the footprint on the trunk road and local roads; some crossings are only 20–50 m |
-| Yangi O'zbekiston, Chinobod, Juvonsiyroq | village | medium | same cluster as Shodlik |
+| Baliqchi | village | **high — robust** | surrounded by the flood; holds if crossings shorter than 50 m are ignored, for a 250 m and a 1,000 m search radius, and when service roads and tracks count as ways out. One flooded road alone cuts it off (FL-002) |
+| Chinobod | village | medium | holds for both radii, but a service road or track leads out |
+| Shodlik (town), Yangi O'zbekiston | | medium | some crossings are only 20–50 m; connected at a 1,000 m radius or by service roads and tracks |
+| Juvonsiyroq | village | medium | rests on 2 road nodes; one flooded road alone cuts it off (FL-009); connected at a 1,000 m radius |
+
+**Read the list as 1 robust result and 4 that depend on the assumptions.** The columns
+`robust_to_assumptions`, `isolated_r250m`, `isolated_r1000m` and `isolated_all_road_classes` in
+`outputs/settlement_access.csv` give each variant.
+
+The flooded crossings listed for a settlement are a *cut set*: every route out uses at least one of
+them. Only 2 of the 42 crossings cut a settlement off on their own (`alone_cuts_off`), and only those
+are described as "on every mapped drivable route"; the others read "one of N flooded crossings".
 
 21 settlements keep at least one route that avoids the footprint; 1 has no connected drivable road
-within 500 m and 25 lie outside the boundary (not assessed). The flooded crossings on those routes get
-a score bonus (+0.15 high, +0.10 medium) and two of them are guaranteed a slot in the priority list,
-so FL-003/FL-005 point at the roads out of Baliqchi.
+within 500 m and 25 lie outside the boundary (not assessed). A crossing that alone cuts a settlement
+off gets a score bonus (+0.15 high, +0.10 medium), a member of a cut set +0.05, and two crossings for
+different settlements are guaranteed a slot in the priority list, sole crossings first — so FL-002
+is the road out of Baliqchi and FL-009 the road out of Juvonsiyroq.
 
 This is **indicative**: OSM roads post-date 2020, place points are approximate, and the result says
 nothing about whether a road was passable — only that every mapped route crosses the mapped footprint.
@@ -218,11 +228,11 @@ Every row carries a plain-language reason.
 | Parameter | Value | Reason |
 |---|---|---|
 | Lee window | 5×5 | 3×3 leaves speckle (7/9 dev points); 7×7 gives nearly the same area (−0.2 %) but blurs field edges |
-| ENL | 4.4 | Sentinel-1 IW GRD high-resolution product |
+| ENL | 4.4 | nominal value of the Sentinel-1 IW GRD high-resolution product; the resampled RTC pack is closer to 5–6, which only makes the filter smooth slightly less |
 | ΔVV threshold | −3 dB | standard change-detection value (Twele et al. 2016; Clement et al. 2018); −4 dB loses a dev point |
 | post-VV water level | −15 dB | open water in C-band VV is typically < −15 dB; flat terrain, no radar shadow |
 | Minimum mapping unit | 50 px = 0.5 ha | removes speckle islands (188 ha); 0.2–1.0 ha changes the total by < 2 % |
-| VH agreement | ΔVH < −3 dB | used only for confidence, not detection; 78.2 % of flood pixels agree |
+| VH agreement | ΔVH < −3 dB | used only for confidence, not detection; 78.2 % of flood pixels are in the *high* class (VH agrees and VV is not near the threshold); ΔVH < −3 dB alone holds for 83.2 % |
 
 ### Sensitivity and honesty statement
 
@@ -248,6 +258,18 @@ Lee 3×3 → 10,169.7 ha (7/9) · 7×7 → 10,315.9 ha (8/9). MMU 0 / 0.2 / 1.0 
 | Undirected (\|ΔVV\| > 3 dB, no mask) | 34,707.7 | 849.0 | 5/9 | 11 / 4 / 3 / 10 / 8 |
 | Otsu threshold on post VV (−12.26 dB) | 12,240.7 | 0 | 8/9 | 10 / 1 / 4 / 13 / 8 |
 
+Validation counts in this table are shown for diagnosis only. The rule and its thresholds were fixed
+before any of them was computed (see the history of `hydro/config.py`); only the development points
+enter the sensitivity grid.
+
+**Scene-derived thresholds as a cross-check** (`outputs/otsu_crosscheck.csv`). Otsu's method on the
+ΔVV and post-VV histograms of the eligible area gives −1.39 dB and −11.97 dB; with those the same rule
+maps 14,206 ha (dev 8/9). Our fixed −3 dB / −15 dB sit on the conservative side of both, by design:
+−3 dB is a halving of returned power and −15 dB gamma0 (about −15.6 to −16.6 dB sigma0 across the swath)
+is at the dark end of the open-water range in the literature (UN-SPIDER's SNAP practice uses about
+−16.5 dB sigma0). The frozen map is therefore a **lower-bound, high-precision** extent: 0 false
+positives on the sample, and misses where water is shallow, vegetated or already receding.
+
 The single-date map scores the same on the sample, but it adds 904 ha where backscatter changed by
 less than 3 dB. Half of that area was already water-dark (< −15 dB) **before** the breach, and a third
 became brighter. A single image cannot tell new water from surfaces that were always dark, and the
@@ -258,6 +280,11 @@ became brighter. A single image cannot tell new water from surfaces that were al
 ## Sample check — what the errors tell us
 
 The 36 points are sampled at the nearest 10 m pixel of the final mask.
+
+With 28 points that have a definite label, the counts carry wide intervals (Wilson, 95 %):
+detected 10 of 14 flooded points → 45–88 %; 0 of 14 dry points flagged → a false-positive rate
+anywhere from 0 to 22 % is still compatible; 24 of 28 correct → 69–94 %. The sample supports
+"no sign of false alarms, clear omissions", not an accuracy figure.
 
 - **Missed flooding (4):** VAL-04 and VAL-06 show a backscatter **rise** (+5.0 and +1.1 dB). This fits
   flooded vegetation, where double-bounce between water and stems brightens the signal. VAL-07 shows no
@@ -342,7 +369,7 @@ python server.py --pack ../uzspace_ch1_sardoba_flood_pack      # → http://127.
 Unit tests (synthetic scenes, no data pack):
 
 ```bash
-pip install -r requirements-dev.txt && python -m pytest -q      # 23 tests, < 2 s
+pip install -r requirements-dev.txt && python -m pytest -q      # 28 tests, < 2 s
 ```
 
 They pin the behaviour that matters: new water is detected and VH sets confidence, wet soil and
@@ -351,7 +378,7 @@ five sample-check categories are exact, and the settlement-access graph handles 
 1 m snapping, short crossings and unreachable roads.
 
 `--skip-sensitivity` gives a faster re-run and reuses the saved sensitivity tables.
-`check_outputs.py` runs 41 checks: template order, 36 rows, category sums, totals consistent across
+`check_outputs.py` runs 42 checks: template order, 36 rows, category sums, totals consistent across
 files, CRS, priority schema and spacing, and forbidden wording. It exits non-zero on any failure.
 
 **Runtime** (Intel Core i5-1035G1 laptop, 8 threads, no GPU, no internet):
@@ -394,6 +421,7 @@ What-if results are labelled as such and never overwrite `outputs/`. Full schema
 | `outputs/exposed_roads.gpkg` | road segments inside the footprint, EPSG:32642 |
 | `outputs/exposed_cropland.tif` | binary, EPSG:32642, 10 m (255 = outside AOI) |
 | `outputs/new_flood_mask.tif`, `flood_confidence.tif` | raster mask and confidence (1 uncertain, 2 medium, 3 high) |
+| `outputs/otsu_crosscheck.csv` | the rule with scene-derived (Otsu) thresholds, as a cross-check |
 | `outputs/flood_timeline.csv` | water by the same rule on 5, 11, 17 and 29 May (context, Earth Engine) |
 | `outputs/optical_context.csv` | MODIS (2–4 May) and Landsat (7–8 May) water vs the radar map, inside clear sky (context) |
 | `outputs/rise_candidates.csv`, `rise_candidates.tif` | strong radar brightening next to the flood: 1 vegetation, 2 built-up (context, never counted) |
@@ -462,7 +490,52 @@ transparent rule above.
 
 The full commit history is public in this repository.
 
+## How this compares with published figures
+
+No published map gives a flooded area for this boundary and date, so there is nothing to match
+exactly. The numbers below set the scale.
+
+| Figure | What it measures | Source |
+|---|---|---|
+| **10,339 ha** | open water on 5 May, pilot boundary only, 4 days after the breach | this work |
+| 8,700 ha of sown land | Oqoltin district alone, cumulative | President of Uzbekistan, 15 May 2020 |
+| ≈ 20,000 ha of agricultural land | three Uzbek districts, cumulative "damaged" | President of Uzbekistan, 15 May 2020 |
+| 32,381 ha (30,718 ha cropland) | same three districts, cumulative | Ministry of Emergency Situations, via CAWater-Info Yearbook 2020 |
+| > 35,000 ha, "almost 300 km²" | both countries | press; Geneva Water Hub (2020) |
+
+Our figure is a snapshot of open water inside a sub-area, during recession: MODIS analyses put the
+maximum spread on 2 May (CSSTEAP via UN-SPIDER), and water crossed into Kazakhstan by 3 May (Xie et
+al., 2022). Official totals are cumulative, cover whole districts and count "damaged" land. A third
+to a half of them is the expected order of magnitude, and it is what we find. The same reasoning
+applies to roads (official: 828 km "damaged"; ours: 75 km inside the 5 May open-water footprint).
+
+Published work on this event confirms the two blind spots we measure above. Tavus et al. (2021, 2022)
+found flooded vegetation "not separable in SAR data" alone on Sardoba and needed Sentinel-2 fusion;
+their pre/post pair mixes ascending and descending orbits, while this pack uses one orbit (151).
+
+**Terrain plausibility** (`scripts/fetch_terrain_check.py`, `data/terrain_check.json`). The brief
+suggests a HAND filter for elevated false positives. On this plain it removes nothing: 0.1 % of flood
+pixels lie more than 5 m above the nearest drainage (MERIT Hydro), against 0.4 % of the rest. Elevation
+does carry signal: the mapped water sits in the low ground (median 264.6 m, Copernicus DEM GLO-30)
+while the rest of the area has a median of 272.8 m. We therefore report the check and apply no
+terrain mask.
+
 ## References
+
+- UN-SPIDER. Recommended Practice: flood mapping and damage assessment using Sentinel-1 SAR data in
+  Google Earth Engine; Recommended Practice: radar-based flood mapping (SNAP).
+- Chini, M., Hostache, R., Giustarini, L., Matgen, P. (2017). A hierarchical split-based approach for
+  parametric thresholding of SAR images. *IEEE TGRS*, 55(12).
+- Chini, M. et al. (2019). Sentinel-1 InSAR coherence to detect floodwater in urban areas. *Remote Sensing*, 11(2), 107.
+- Grimaldi, S. et al. (2020). Flood mapping under vegetation using single SAR acquisitions. *Remote Sensing of Environment*, 237.
+- Nigro, J. et al. (2014). NASA/DFO MODIS near real-time global flood mapping product evaluation.
+- Tavus, B., Kocaman, S., Gokceoglu, C. (2021). Flood mapping using Sentinel-1 and Sentinel-2 data and
+  machine learning: the Sardoba dam failure. *ISPRS Archives*, XLIII-B3; and (2022) *Science of the Total Environment*, 816, 151585.
+- Xie, L. et al. (2022). The 2020 Sardoba dam failure seen by InSAR. *Int. J. Applied Earth Observation and Geoinformation*, 111, 102849.
+- Petricola, S. et al. (2022). Assessing road criticality and loss of healthcare accessibility during floods
+  (OpenStreetMap). *International Journal of Health Geographics*, 21.
+- Olofsson, P. et al. (2014). Good practices for estimating area and assessing accuracy of land change. *Remote Sensing of Environment*, 148.
+- Pekel, J.-F. et al. (2016). High-resolution mapping of global surface water. *Nature*, 540.
 
 - Twele, A., Cao, W., Plank, S., Martinis, S. (2016). Sentinel-1-based flood mapping: a fully automated
   processing chain. *International Journal of Remote Sensing*, 37(13).

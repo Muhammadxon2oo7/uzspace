@@ -169,9 +169,11 @@ def export(web_dir: Path, pack, f, flood, flood_polys, exposed_roads, by_class, 
     _gj(allr, web_dir / "roads_all.geojson", simplify_m=2)
     vectors = ["aoi", "flood", "roads_exposed", "roads_all", "priority", "validation"]
     if settlements is not None:
-        _gj(settlements[["osm_id", "name", "place", "status", "isolation_confidence", "reason", "geometry"]],
+        _gj(settlements[["osm_id", "name", "place", "status", "isolation_confidence", "robust_to_assumptions", "reason",
+                         "geometry"]],
             web_dir / "settlements.geojson")
-        _gj(crossings[["place", "osm_id", "highway", "road_name", "flooded_m", "isolation_confidence", "geometry"]],
+        _gj(crossings[["place", "osm_id", "highway", "road_name", "flooded_m", "isolation_confidence", "alone_cuts_off",
+                       "crossings_for_place", "geometry"]],
             web_dir / "isolating_crossings.geojson")
         vectors += ["settlements", "isolating_crossings"]
     (web_dir / "priority.geojson").unlink(missing_ok=True)
@@ -231,6 +233,7 @@ def export(web_dir: Path, pack, f, flood, flood_polys, exposed_roads, by_class, 
             "assessed": info["extra"]["network_places_assessed"],
             "potentially_isolated": info["extra"]["network_places_potentially_isolated"],
             "names": sorted(settlements.loc[settlements["status"] == "potentially_isolated", "name"]),
+            "robust_names": sorted(settlements.loc[settlements["robust_to_assumptions"], "name"]),
             "note": "Every mapped drivable route out of the pilot area crosses the flood footprint (>= 20 m of road "
                     "inside it). Indicative: OSM roads post-date 2020; says nothing about actual passability.",
         } if settlements is not None else None),

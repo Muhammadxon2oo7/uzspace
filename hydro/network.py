@@ -1,5 +1,9 @@
 """Settlements whose every mapped drivable route out of the pilot area crosses the flood footprint.
 
+The flooded crossings listed for a settlement form a CUT SET: every route out uses at least one of
+them. A single crossing is "on every route" only if closing it alone cuts the settlement off
+(`alone_cuts_off`); the wording in the priority list follows that distinction.
+
 Graph of drivable OSM roads (pack layer), nodes = road vertices snapped at 1 m, edges = consecutive
 vertices. Destinations ("exits") are road vertices on the pilot boundary: the pack roads are clipped
 to it, so a road leaving the area ends there. A settlement is *potentially isolated* when no road
@@ -55,8 +59,8 @@ class RoadGraph:
         return len(self.xy)
 
 
-def build_graph(roads: gpd.GeoDataFrame, aoi: gpd.GeoDataFrame) -> RoadGraph:
-    r = roads[roads["is_drivable"]].explode(index_parts=False)
+def build_graph(roads: gpd.GeoDataFrame, aoi: gpd.GeoDataFrame, drivable_only: bool = True) -> RoadGraph:
+    r = (roads[roads["is_drivable"]] if drivable_only else roads).explode(index_parts=False)
     r = r[r.geom_type == "LineString"]
     coords, owner = [], []
     for i, g in enumerate(r.geometry.values):
@@ -107,6 +111,16 @@ def flooded_length(g: RoadGraph, flood_polys: gpd.GeoDataFrame) -> np.ndarray:
     return out
 
 
+SENSITIVITY_RADII_M = (250.0, 1000.0)
+
+
+def _isolated(tree: cKDTree, pt, radius: float, dry_ok: np.ndarray, flood_ok: np.ndarray) -> bool | None:
+    """True/False, or None when no connected road node lies within the radius."""
+    near = np.array(tree.query_ball_point([pt.x, pt.y], radius), dtype=int)
+    near = near[dry_ok[near]] if len(near) else near
+    return None if not len(near) else bool(not flood_ok[near].any())
+
+
 def assess(places: gpd.GeoDataFrame, roads: gpd.GeoDataFrame, aoi: gpd.GeoDataFrame,
            flood_polys: gpd.GeoDataFrame) -> tuple[gpd.GeoDataFrame, gpd.GeoDataFrame, dict]:
     """Return (places with status, flooded crossings that isolate them, summary)."""
@@ -143,6 +157,22 @@ def assess(places: gpd.GeoDataFrame, roads: gpd.GeoDataFrame, aoi: gpd.GeoDataFr
                           + ("" if robust else f" (some crossings are only {MIN_CROSS_M:.0f}-{ROBUST_CROSS_M:.0f} m long)"))
     p["status"], p["reason"], p["road_nodes_within_500m"], p["isolation_confidence"] = status, reason, n_near, conf
 
+    # Sensitivity of the result to two choices: the search radius around the place point, and
+    # whether service roads and tracks count as a way out. "robust" = holds under every variant.
+    iso = p["status"].to_numpy() == "potentially_isolated"
+    for radius in SENSITIVITY_RADII_M:
+        p[f"isolated_r{radius:.0f}m"] = [_isolated(tree, pt, radius, dry_ok, flood_ok) if ins else None
+                                         for pt, ins in zip(p.geometry, inside)]
+    g_all = build_graph(roads, aoi, drivable_only=False)
+    wet_all = flooded_length(g_all, flood_polys) >= MIN_CROSS_M
+    dry_all, _ = _reach_exit(g_all, np.ones(len(wet_all), bool))
+    flood_all, _ = _reach_exit(g_all, ~wet_all)
+    tree_all = cKDTree(g_all.xy)
+    p["isolated_all_road_classes"] = [_isolated(tree_all, pt, PLACE_RADIUS_M, dry_all, flood_all) if ins else None
+                                      for pt, ins in zip(p.geometry, inside)]
+    variants = [f"isolated_r{r:.0f}m" for r in SENSITIVITY_RADII_M] + ["isolated_all_road_classes"]
+    p["robust_to_assumptions"] = iso & np.all([p[c].eq(True).to_numpy() for c in variants], axis=0)
+
     # crossings: flooded edges touching the dry component(s) of each isolated settlement
     rows = []
     for i in np.flatnonzero(p["status"].to_numpy() == "potentially_isolated"):
@@ -155,15 +185,21 @@ def assess(places: gpd.GeoDataFrame, roads: gpd.GeoDataFrame, aoi: gpd.GeoDataFr
         df = pd.DataFrame({"highway": g.highway[touch], "name": g.name[touch], "osm_id": g.osm_id[touch],
                            "wet_m": wet_m[touch], "geometry": g.seg[touch]})
         df["rank"] = df["highway"].map(ROAD_RANK).fillna(1)
+        n_ways = df["osm_id"].nunique()
+        good_near = near[dry_ok[near]]
         for osm_id, grp in df.groupby("osm_id"):
             geom = shapely.union_all(grp.geometry.values)
+            # Does this one way cut the settlement off by itself? Close only its flooded edges.
+            alone_ok, _ = _reach_exit(g, ~(wet & (g.osm_id == osm_id)))
             rows.append({"place": p["name"].iloc[i] or f"osm node {p['osm_id'].iloc[i]}",
+                         "crossings_for_place": int(n_ways),
+                         "alone_cuts_off": bool(not alone_ok[good_near].any()),
                          "place_osm_id": int(p["osm_id"].iloc[i]), "osm_id": int(osm_id),
                          "highway": grp["highway"].iloc[0], "road_name": grp["name"].iloc[0],
                          "rank": float(grp["rank"].iloc[0]), "flooded_m": round(float(grp["wet_m"].sum()), 1),
                          "geometry": geom.interpolate(0.5, normalized=True)})
     crossings = gpd.GeoDataFrame(rows, geometry="geometry", crs=CRS_ANALYSIS) if rows else \
-        gpd.GeoDataFrame(columns=["place", "place_osm_id", "osm_id", "highway", "road_name", "rank", "flooded_m", "geometry"],
+        gpd.GeoDataFrame(columns=["place", "crossings_for_place", "alone_cuts_off", "place_osm_id", "osm_id", "highway", "road_name", "rank", "flooded_m", "geometry"],
                          geometry="geometry", crs=CRS_ANALYSIS)
 
     summary = {
@@ -174,6 +210,8 @@ def assess(places: gpd.GeoDataFrame, roads: gpd.GeoDataFrame, aoi: gpd.GeoDataFr
         "places_assessed": int((p["status"] != "not_assessed").sum()),
         "places_not_assessed_inside": int(((p["status"] == "not_assessed") & inside).sum()),
         "places_potentially_isolated": int((p["status"] == "potentially_isolated").sum()),
+        "places_isolated_robust": int(p["robust_to_assumptions"].sum()),
         "isolating_crossings": int(len(crossings)),
+        "crossings_alone_cutting_off": int(crossings["alone_cuts_off"].sum()) if len(crossings) else 0,
     }
     return p.to_crs(4326), crossings, summary
