@@ -1,53 +1,53 @@
-name,place,status,isolation_confidence,reason,road_nodes_within_500m,osm_id,lat,lon
-Қарақиыр,hamlet,not_assessed,,outside the pilot boundary,0,11455346936,40.637183,68.389869
-Қызылкүншін,hamlet,not_assessed,,outside the pilot boundary,0,1496101795,40.620189,68.569877
-Cho'lquvar,town,connected,,at least one mapped drivable route avoids the flood footprint,95,7470378591,40.393012,68.387152
-Paxtaobod,town,not_assessed,,outside the pilot boundary,0,1909628535,40.338806,68.183151
-Sardoba,town,connected,,at least one mapped drivable route avoids the flood footprint,59,247163109,40.543368,68.411096
-Shodlik,town,potentially_isolated,medium,every mapped drivable route out of the pilot area crosses the flood footprint (some crossings are only 20-50 m long),65,3186312573,40.501356,68.507848
-Мырзакент,town,not_assessed,,outside the pilot boundary,0,247318736,40.665495,68.549994
-Andijon,village,connected,,at least one mapped drivable route avoids the flood footprint,79,2303710391,40.6109,68.241612
-Bahoriston,village,not_assessed,,outside the pilot boundary,0,3186312572,40.398698,68.568003
-Baliqchi,village,potentially_isolated,high,every mapped drivable route out of the pilot area crosses the flood footprint,48,10789888346,40.560039,68.537905
-Barlos,village,connected,,at least one mapped drivable route avoids the flood footprint,29,13537581678,40.472021,68.499911
-Baxmal,village,not_assessed,,outside the pilot boundary,0,2957103606,40.391424,68.211677
-Bo'ston,village,not_assessed,,outside the pilot boundary,0,10789818621,40.52581,68.207318
-Boytepa,village,not_assessed,,outside the pilot boundary,0,2077923244,40.510965,68.597235
-Chamanzor,village,not_assessed,,outside the pilot boundary,0,3408258676,40.306043,68.512529
-Chinobod,village,potentially_isolated,medium,every mapped drivable route out of the pilot area crosses the flood footprint (some crossings are only 20-50 m long),47,13537581677,40.495213,68.515451
-Do‘ngariq,village,not_assessed,,outside the pilot boundary,0,13537581653,40.496713,68.594522
-Farg'ona,village,connected,,at least one mapped drivable route avoids the flood footprint,60,1979037170,40.580619,68.329087
-G'alaba,village,connected,,at least one mapped drivable route avoids the flood footprint,79,10789912047,40.495369,68.31371
-Gulzor,village,connected,,at least one mapped drivable route avoids the flood footprint,9,10789912045,40.432307,68.268994
-Hamro Omonov,village,connected,,at least one mapped drivable route avoids the flood footprint,9,5024349651,40.580589,68.431995
-Ipak-yo'li,village,not_assessed,,outside the pilot boundary,0,3983425558,40.615366,68.193298
-Ittifoq,village,connected,,at least one mapped drivable route avoids the flood footprint,13,10789932713,40.510351,68.459295
-Juvonsiyroq,village,potentially_isolated,medium,every mapped drivable route out of the pilot area crosses the flood footprint (some crossings are only 20-50 m long),2,13537581676,40.49789,68.532663
-Manas,village,not_assessed,,outside the pilot boundary,0,10711284846,40.436055,68.162998
-Mardonqishloq,village,connected,,at least one mapped drivable route avoids the flood footprint,6,5024349650,40.569729,68.395638
-Navbahor,village,connected,,at least one mapped drivable route avoids the flood footprint,110,3186331178,40.412641,68.480149
-Navoiy,village,connected,,at least one mapped drivable route avoids the flood footprint,1,10789932717,40.398653,68.378328
-Navro'z,village,connected,,at least one mapped drivable route avoids the flood footprint,2,10789868793,40.591694,68.358975
-Nayman,village,connected,,at least one mapped drivable route avoids the flood footprint,3,10789932712,40.543168,68.458072
-Paxtaobod,village,not_assessed,,outside the pilot boundary,0,13537581654,40.490337,68.598915
-Uchtom,village,connected,,at least one mapped drivable route avoids the flood footprint,28,10789932715,40.43358,68.429501
-Urustepa,village,not_assessed,,outside the pilot boundary,0,2077923271,40.511474,68.575171
-Yangi O'zbekiston,village,potentially_isolated,medium,every mapped drivable route out of the pilot area crosses the flood footprint (some crossings are only 20-50 m long),121,13537581675,40.50016,68.523514
-Yangiariq,village,connected,,at least one mapped drivable route avoids the flood footprint,17,10789932714,40.49471,68.426893
-Yangiovul,village,not_assessed,,outside the pilot boundary,0,13537581655,40.499785,68.572175
-Yangiqishloq,village,connected,,at least one mapped drivable route avoids the flood footprint,90,2957103609,40.354282,68.260578
-Yangiqishloq,village,connected,,at least one mapped drivable route avoids the flood footprint,4,10789932716,40.370119,68.391972
-Zominlik,village,connected,,at least one mapped drivable route avoids the flood footprint,49,7470378590,40.382539,68.394334
-Азамат,village,not_assessed,,outside the pilot boundary,0,5651533996,40.661678,68.583097
-Достық,village,not_assessed,,outside the pilot boundary,0,5952026385,40.651223,68.485277
-Жантақсай,village,not_assessed,,outside the pilot boundary,0,1496101294,40.63314,68.54133
-Жаңатұрмыс,village,connected,,at least one mapped drivable route avoids the flood footprint,27,10768333302,40.604213,68.554301
-Жеңіс,village,not_assessed,,no connected drivable road within 500 m,0,5952026386,40.600423,68.512609
-Нұрлыжол,village,connected,,at least one mapped drivable route avoids the flood footprint,39,1496101945,40.60897,68.423615
-Нұрлытаң,village,not_assessed,,outside the pilot boundary,0,1496101946,40.610454,68.591998
-Тәңірберген Жайлыбаев ауылы,village,not_assessed,,outside the pilot boundary,0,5651533967,40.630256,68.574386
-Фирдоуси,village,not_assessed,,outside the pilot boundary,0,5651563491,40.641622,68.510872
-Ырысты,village,not_assessed,,outside the pilot boundary,0,1496102387,40.663653,68.440379
-Қарақыр,village,not_assessed,,outside the pilot boundary,0,5711789339,40.663973,68.394785
-Өргебас,village,not_assessed,,outside the pilot boundary,0,5651563489,40.636265,68.440269
-Өркен,village,not_assessed,,outside the pilot boundary,0,5711789338,40.657039,68.375709
+name,place,status,isolation_confidence,robust_to_assumptions,isolated_r250m,isolated_r1000m,isolated_all_road_classes,reason,road_nodes_within_500m,osm_id,lat,lon
+Қарақиыр,hamlet,not_assessed,,False,,,,outside the pilot boundary,0,11455346936,40.637183,68.389869
+Қызылкүншін,hamlet,not_assessed,,False,,,,outside the pilot boundary,0,1496101795,40.620189,68.569877
+Cho'lquvar,town,connected,,False,False,False,False,at least one mapped drivable route avoids the flood footprint,95,7470378591,40.393012,68.387152
+Paxtaobod,town,not_assessed,,False,,,,outside the pilot boundary,0,1909628535,40.338806,68.183151
+Sardoba,town,connected,,False,False,False,False,at least one mapped drivable route avoids the flood footprint,59,247163109,40.543368,68.411096
+Shodlik,town,potentially_isolated,medium,False,True,False,False,every mapped drivable route out of the pilot area crosses the flood footprint (some crossings are only 20-50 m long),65,3186312573,40.501356,68.507848
+Мырзакент,town,not_assessed,,False,,,,outside the pilot boundary,0,247318736,40.665495,68.549994
+Andijon,village,connected,,False,False,False,False,at least one mapped drivable route avoids the flood footprint,79,2303710391,40.6109,68.241612
+Bahoriston,village,not_assessed,,False,,,,outside the pilot boundary,0,3186312572,40.398698,68.568003
+Baliqchi,village,potentially_isolated,high,True,True,True,True,every mapped drivable route out of the pilot area crosses the flood footprint,48,10789888346,40.560039,68.537905
+Barlos,village,connected,,False,False,False,False,at least one mapped drivable route avoids the flood footprint,29,13537581678,40.472021,68.499911
+Baxmal,village,not_assessed,,False,,,,outside the pilot boundary,0,2957103606,40.391424,68.211677
+Bo'ston,village,not_assessed,,False,,,,outside the pilot boundary,0,10789818621,40.52581,68.207318
+Boytepa,village,not_assessed,,False,,,,outside the pilot boundary,0,2077923244,40.510965,68.597235
+Chamanzor,village,not_assessed,,False,,,,outside the pilot boundary,0,3408258676,40.306043,68.512529
+Chinobod,village,potentially_isolated,medium,False,True,True,False,every mapped drivable route out of the pilot area crosses the flood footprint (some crossings are only 20-50 m long),47,13537581677,40.495213,68.515451
+Do‘ngariq,village,not_assessed,,False,,,,outside the pilot boundary,0,13537581653,40.496713,68.594522
+Farg'ona,village,connected,,False,False,False,False,at least one mapped drivable route avoids the flood footprint,60,1979037170,40.580619,68.329087
+G'alaba,village,connected,,False,False,False,False,at least one mapped drivable route avoids the flood footprint,79,10789912047,40.495369,68.31371
+Gulzor,village,connected,,False,,False,False,at least one mapped drivable route avoids the flood footprint,9,10789912045,40.432307,68.268994
+Hamro Omonov,village,connected,,False,,False,False,at least one mapped drivable route avoids the flood footprint,9,5024349651,40.580589,68.431995
+Ipak-yo'li,village,not_assessed,,False,,,,outside the pilot boundary,0,3983425558,40.615366,68.193298
+Ittifoq,village,connected,,False,False,False,False,at least one mapped drivable route avoids the flood footprint,13,10789932713,40.510351,68.459295
+Juvonsiyroq,village,potentially_isolated,medium,False,,False,True,every mapped drivable route out of the pilot area crosses the flood footprint (some crossings are only 20-50 m long),2,13537581676,40.49789,68.532663
+Manas,village,not_assessed,,False,,,,outside the pilot boundary,0,10711284846,40.436055,68.162998
+Mardonqishloq,village,connected,,False,False,False,False,at least one mapped drivable route avoids the flood footprint,6,5024349650,40.569729,68.395638
+Navbahor,village,connected,,False,False,False,False,at least one mapped drivable route avoids the flood footprint,110,3186331178,40.412641,68.480149
+Navoiy,village,connected,,False,,False,False,at least one mapped drivable route avoids the flood footprint,1,10789932717,40.398653,68.378328
+Navro'z,village,connected,,False,False,False,False,at least one mapped drivable route avoids the flood footprint,2,10789868793,40.591694,68.358975
+Nayman,village,connected,,False,False,False,False,at least one mapped drivable route avoids the flood footprint,3,10789932712,40.543168,68.458072
+Paxtaobod,village,not_assessed,,False,,,,outside the pilot boundary,0,13537581654,40.490337,68.598915
+Uchtom,village,connected,,False,False,False,False,at least one mapped drivable route avoids the flood footprint,28,10789932715,40.43358,68.429501
+Urustepa,village,not_assessed,,False,,,,outside the pilot boundary,0,2077923271,40.511474,68.575171
+Yangi O'zbekiston,village,potentially_isolated,medium,False,True,False,False,every mapped drivable route out of the pilot area crosses the flood footprint (some crossings are only 20-50 m long),121,13537581675,40.50016,68.523514
+Yangiariq,village,connected,,False,False,False,False,at least one mapped drivable route avoids the flood footprint,17,10789932714,40.49471,68.426893
+Yangiovul,village,not_assessed,,False,,,,outside the pilot boundary,0,13537581655,40.499785,68.572175
+Yangiqishloq,village,connected,,False,False,False,False,at least one mapped drivable route avoids the flood footprint,90,2957103609,40.354282,68.260578
+Yangiqishloq,village,connected,,False,False,False,False,at least one mapped drivable route avoids the flood footprint,4,10789932716,40.370119,68.391972
+Zominlik,village,connected,,False,False,False,False,at least one mapped drivable route avoids the flood footprint,49,7470378590,40.382539,68.394334
+Азамат,village,not_assessed,,False,,,,outside the pilot boundary,0,5651533996,40.661678,68.583097
+Достық,village,not_assessed,,False,,,,outside the pilot boundary,0,5952026385,40.651223,68.485277
+Жантақсай,village,not_assessed,,False,,,,outside the pilot boundary,0,1496101294,40.63314,68.54133
+Жаңатұрмыс,village,connected,,False,True,False,False,at least one mapped drivable route avoids the flood footprint,27,10768333302,40.604213,68.554301
+Жеңіс,village,not_assessed,,False,,,True,no connected drivable road within 500 m,0,5952026386,40.600423,68.512609
+Нұрлыжол,village,connected,,False,False,False,False,at least one mapped drivable route avoids the flood footprint,39,1496101945,40.60897,68.423615
+Нұрлытаң,village,not_assessed,,False,,,,outside the pilot boundary,0,1496101946,40.610454,68.591998
+Тәңірберген Жайлыбаев ауылы,village,not_assessed,,False,,,,outside the pilot boundary,0,5651533967,40.630256,68.574386
+Фирдоуси,village,not_assessed,,False,,,,outside the pilot boundary,0,5651563491,40.641622,68.510872
+Ырысты,village,not_assessed,,False,,,,outside the pilot boundary,0,1496102387,40.663653,68.440379
+Қарақыр,village,not_assessed,,False,,,,outside the pilot boundary,0,5711789339,40.663973,68.394785
+Өргебас,village,not_assessed,,False,,,,outside the pilot boundary,0,5651563489,40.636265,68.440269
+Өркен,village,not_assessed,,False,,,,outside the pilot boundary,0,5711789338,40.657039,68.375709

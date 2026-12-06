@@ -166,6 +166,9 @@
       "Shodlik",
       "Yangi O'zbekiston"
     ],
+    "robust_names": [
+      "Baliqchi"
+    ],
     "note": "Every mapped drivable route out of the pilot area crosses the flood footprint (>= 20 m of road inside it). Indicative: OSM roads post-date 2020; says nothing about actual passability."
   },
   "interpretation": "Assets inside the mapped flood footprint are potentially exposed. This does not establish confirmed damage, road closure, or the presence of people."

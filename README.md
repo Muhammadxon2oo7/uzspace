@@ -385,13 +385,15 @@ files, CRS, priority schema and spacing, and forbidden wording. It exits non-zer
 
 | Stage | s |
 |---|---:|
-| load pack | 1.2 |
-| Lee filter (4 bands) | 4.1 |
-| flood mask + vectorise | 0.8 |
-| exposure (cropland, roads) | 3.2 |
-| sensitivity grid + baselines | 11.7 |
-| priority + reports | 1.4 |
-| **total** | **≈ 22** (≈ 30 with `--web`) |
+| load pack | 0.9 |
+| Lee filter (4 bands) | 3.4 |
+| flood mask + vectorise | 2.4 |
+| exposure (cropland, roads) | 2.1 |
+| sensitivity grid + baselines + Otsu cross-check | 13.4 |
+| settlement access (road graph, 3 sensitivity variants) | 17.8 |
+| priority + reports + context layers | ≈ 4 |
+| web export (`--web`) | ≈ 7 |
+| **total** | **≈ 51** with `--web` (≈ 37 with `--skip-sensitivity`) |
 
 ### 3. Live API (expert input)
 

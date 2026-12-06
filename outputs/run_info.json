@@ -1,6 +1,6 @@
 {
   "pipeline_version": "1.0.0",
-  "git_commit": "2ed3d38",
+  "git_commit": "33c1580",
   "event": {
     "name": "Sardoba Dam Breach, Syrdarya Region, Uzbekistan",
     "breach_date": "2020-05-01",
@@ -72,18 +72,20 @@
     "network_places_assessed": 26,
     "network_places_not_assessed_inside": 1,
     "network_places_potentially_isolated": 5,
-    "network_isolating_crossings": 42
+    "network_places_isolated_robust": 1,
+    "network_isolating_crossings": 42,
+    "network_crossings_alone_cutting_off": 2
   },
   "timings_s": {
-    "load": 0.87,
-    "lee_filter": 3.45,
-    "flood_mask": 0.48,
-    "vectorize": 0.25,
-    "exposure": 4.88,
+    "load": 0.85,
+    "lee_filter": 3.36,
+    "flood_mask": 0.49,
+    "vectorize": 1.92,
+    "exposure": 2.06,
     "validation": 0.11,
-    "sensitivity_baselines": 0.52,
-    "settlement_access": 7.33,
-    "priority": 0.87
+    "sensitivity_baselines": 13.4,
+    "settlement_access": 17.77,
+    "priority": 0.85
   },
   "independence": "Detection uses Sentinel-1 only. Sentinel-2 (2020-04-19, 2020-05-04) is not used, so the 36-point sample check is independent of the method."
 }

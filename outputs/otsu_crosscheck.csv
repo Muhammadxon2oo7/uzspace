@@ -1,0 +1,3 @@
+rule,dvv_drop_db,post_vv_water_db,dev_correct,dev_total,flood_ha,frozen
+frozen (physical),-3.0,-15.0,8,9,10339.1,True
+Otsu on dVV and post VV,-1.39,-11.97,8,9,14206.0,False

@@ -31,4 +31,6 @@ network_places_inside,27
 network_places_assessed,26
 network_places_not_assessed_inside,1
 network_places_potentially_isolated,5
+network_places_isolated_robust,1
 network_isolating_crossings,42
+network_crossings_alone_cutting_off,2
