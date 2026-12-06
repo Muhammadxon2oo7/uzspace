@@ -128,6 +128,15 @@ def main() -> int:
     check(d.min() >= 499, f"priority: locations >= 500 m apart (min {d.min():.0f} m)")
     check(pl["priority_reason"].str.len().gt(10).all(), "priority: every row has a reason")
 
+    # Optional context table: the district rows must add up to the official totals.
+    if (o / "district_exposure.csv").exists():
+        de = pd.read_csv(o / "district_exposure.csv")
+        check(abs(de["flood_ha"].sum() - float(val["likely_newly_flooded_area"])) < 0.5
+              and abs(de["cropland_ha"].sum() - float(val["potentially_exposed_cropland"])) < 0.5
+              and abs(de["roads_drivable_km"].sum() - float(val["potentially_exposed_drivable_roads"])) < 0.05
+              and abs(de["roads_all_km"].sum() - float(val["potentially_exposed_all_roads"])) < 0.05,
+              "districts: rows add up to the official flood, cropland and road totals")
+
     # wording
     files = []
     for p in a.text:

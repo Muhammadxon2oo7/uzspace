@@ -1,0 +1,10 @@
+{
+ "file": "ghs_pop_2020.tif",
+ "dataset": "GHS-POP R2023A, epoch 2020, 100 m (Schiavina et al., 2023, JRC)",
+ "ee_asset": "JRC/GHSL/P2023A/GHS_POP/2020",
+ "units": "residents per 100 m cell (modelled)",
+ "grid": "EPSG:32642 100 m aligned with the pack grid (10 x 10 pack pixels per cell), nearest neighbour",
+ "ee_sum_pilot_boundary": 56661.6,
+ "licence": "CC BY 4.0 (European Commission, JRC)",
+ "note": "Modelled residential population, not people present on 5 May 2020."
+}

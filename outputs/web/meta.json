@@ -154,7 +154,8 @@
     "priority": "priority.geojson",
     "validation": "validation.geojson",
     "settlements": "settlements.geojson",
-    "isolating_crossings": "isolating_crossings.geojson"
+    "isolating_crossings": "isolating_crossings.geojson",
+    "districts": "districts.geojson"
   },
   "params": {
     "lee_size": 5,

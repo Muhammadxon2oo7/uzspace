@@ -64,6 +64,20 @@
       "gaps": "96% of the area valid; 40 m pixels; crops decorrelate anyway, so only built-up land is mapped"
     },
     {
+      "layer": "District boundaries",
+      "date": "OCHA ROCCA 2020 (geoBoundaries gbOpen UZB ADM2)",
+      "id": "data/districts_uzb_adm2.geojson",
+      "matches_event": "yes (2020 edition)",
+      "gaps": "simplified humanitarian lines: the split near a boundary is approximate, totals are exact"
+    },
+    {
+      "layer": "Population (context)",
+      "date": "GHS-POP R2023A, epoch 2020, 100 m",
+      "id": "JRC/GHSL/P2023A/GHS_POP/2020 (GEE)",
+      "matches_event": "yes (2020 epoch)",
+      "gaps": "modelled residential population, not people present on 5 May; reported as a range (weighted lower estimate, touching upper bound)"
+    },
+    {
       "layer": "Optical water (context)",
       "date": "MODIS 2-4 May 2020; Landsat 7/8 7-8 May 2020",
       "id": "MOD09GQ/GA 061, Landsat C2 L2 (GEE)",
@@ -217,6 +231,8 @@
     "Contains modified Copernicus Sentinel data [2020]",
     "ESA WorldCover 2020 (CC BY 4.0)",
     "EC JRC / Google Global Surface Water",
-    "© OpenStreetMap contributors (ODbL)"
+    "© OpenStreetMap contributors (ODbL)",
+    "District boundaries: OCHA ROCCA 2020 via geoBoundaries (CC BY 3.0 IGO)",
+    "GHS-POP R2023A, European Commission JRC (CC BY 4.0)"
   ]
 }

@@ -70,7 +70,8 @@ for (const l of meta.layers) {
 | `roads_exposed.geojson` | 140 | `osm_id`, `highway`, `is_drivable`, `name`, `exposed_km` |
 | `roads_all.geojson` | 1 263 | `osm_id`, `highway`, `is_drivable`, `name` (context, thin grey) |
 | `priority.geojson` | 12 | `location_id`, `lat`, `lon`, `asset_type`, `priority_rank`, `priority_reason`, `confidence`, `notes`, `score`, `reason_parts`, `evidence` (see below) |
-| `settlements.geojson` | 52 | `osm_id`, `name`, `place`, `status` (`connected` / `potentially_isolated` / `not_assessed`), `robust_to_assumptions`, `isolation_confidence` (`high`/`medium`/`""`), `reason` |
+| `settlements.geojson` | 52 | `osm_id`, `name`, `place`, `status` (`connected` / `potentially_isolated` / `not_assessed`), `robust_to_assumptions`, `isolation_confidence` (`high`/`medium`/`""`), `reason`, `residents_within_1km` (GHS-POP 2020, modelled, context; `null` near or outside the grid edge) |
+| `districts.geojson` | 4 | `district` (Uzbek Latin name), `flood_ha`, `cropland_ha`, `roads_drivable_km` — district (tuman) outlines clipped to the pilot boundary, simplified 20 m |
 | `isolating_crossings.geojson` | 42 | `place`, `osm_id`, `highway`, `road_name`, `flooded_m`, `isolation_confidence`, `alone_cuts_off` (closing this road alone cuts the place off), `crossings_for_place` — flooded road crossings on every route out of an isolated settlement |
 | `validation.geojson` | 36 | `point_id`, `suggested_label`, `model_output`, `category`, `dVV_db`, `dVH_db`, `post_vv_db`, `post_vh_db`, `worldcover_class`, `confidence`, `stratum`, `notes`, `note_code` |
 
@@ -120,12 +121,27 @@ label it *"context — not official"*. The 5 May row is the calibration against 
 `settlements.geojson` by `status` (magenta = potentially isolated). Both files are listed in `meta.vectors`
 only when present.
 
+`districts` (list or `null`): one row per district (tuman) inside the pilot boundary —
+`{district, pilot_area_ha, flood_ha, flood_high_ha, cropland_ha, built_up_ha, roads_drivable_km, roads_all_km,
+roads_main_km, roads_local_km, roads_track_km, roads_other_km, residents_weighted, residents_touching,
+residents_in_pilot}`. **The rows add up to the official totals** (flood, cropland, drivable and all roads);
+`scripts/check_outputs.py` checks it. Road groups: `main` = trunk/primary/secondary/tertiary (+ links),
+`local` = unclassified/residential/living_street, `track`, `other` = service/path/footway.
+Order: largest `flood_ha` first. Boundaries are simplified humanitarian lines (OCHA 2020), so label the table
+*"split by district — approximate near boundaries"*. `districts_context` has the source, licence and road groups.
+
+`population` (object or `null`): `{residents_weighted, residents_touching, residents_in_pilot_boundary,
+earth_engine_sum_pilot_boundary, grid_vs_native_pct, dataset, licence, method, note}` — GHS-POP 2020 modelled
+residents. Show as a **range** *"≈ 450 – 1,500 modelled residents live in 100 m cells touched by the flood"*,
+labelled *"context — modelled, not people present"*. Never present it as people affected or relocated.
+
 ### Other documents
 
 | file | shape | panel |
 |---|---|---|
 | `roads_by_class.json` | `[{highway, is_drivable, exposed_km, total_km, exposed_pct}]` — all 15 classes | roads table / bar chart |
 | `method.json` | `rule`, `why_directional`, `params`, `honesty`, `sensitivity.{thresholds,filter,mmu}` (rows), `baselines` (rows), `independence` | Method & evidence |
+| `official_2020.json` | `{title, note, figures: [{measure, value, approx?, unit, scope, source, date, url}], toshqin_for_comparison}` — published figures with sources, for a "for scale" table; show `note` above it | Comparison with published figures |
 | `data_context.json` | `rows: [{layer, date, id, matches_event, gaps}]`, `independence`, `attribution[]` | Data Context (required by the brief) + footer attribution |
 
 ---

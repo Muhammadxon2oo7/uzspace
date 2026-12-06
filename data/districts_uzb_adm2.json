@@ -1,0 +1,14 @@
+{
+ "file": "districts_uzb_adm2.geojson",
+ "source": "geoBoundaries gbOpen UZB ADM2 (OCHA ROCCA, 2020)",
+ "source_url": "https://data.humdata.org/dataset/ubbekistan-update",
+ "download_url": "https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/UZB/ADM2/geoBoundaries-UZB-ADM2.geojson",
+ "licence": "Creative Commons Attribution 3.0 Intergovernmental Organisations (CC BY 3.0 IGO)",
+ "districts": [
+  "Akaltin",
+  "Khavas",
+  "Mirzaabad",
+  "Sardoba"
+ ],
+ "note": "Humanitarian reference boundaries, simplified; the split between districts is approximate."
+}

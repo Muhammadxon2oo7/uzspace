@@ -233,5 +233,119 @@
     ],
     "note": "Every mapped drivable route out of the pilot area crosses the flood footprint (>= 20 m of road inside it). Indicative: OSM roads post-date 2020; says nothing about actual passability."
   },
+  "districts": [
+    {
+      "district": "Mirzaobod",
+      "pilot_area_ha": 25458.0,
+      "flood_ha": 8844.2,
+      "flood_high_ha": 7342.7,
+      "cropland_ha": 4246.5,
+      "built_up_ha": 39.1,
+      "roads_drivable_km": 31.76,
+      "roads_all_km": 73.98,
+      "roads_main_km": 2.79,
+      "roads_local_km": 28.97,
+      "roads_track_km": 38.27,
+      "roads_other_km": 3.95,
+      "residents_weighted": 392,
+      "residents_touching": 1241,
+      "residents_in_pilot": 10480
+    },
+    {
+      "district": "Oqoltin",
+      "pilot_area_ha": 47974.3,
+      "flood_ha": 1374.3,
+      "flood_high_ha": 700.9,
+      "cropland_ha": 1055.1,
+      "built_up_ha": 0.8,
+      "roads_drivable_km": 0.13,
+      "roads_all_km": 1.4,
+      "roads_main_km": 0.11,
+      "roads_local_km": 0.01,
+      "roads_track_km": 1.0,
+      "roads_other_km": 0.27,
+      "residents_weighted": 59,
+      "residents_touching": 255,
+      "residents_in_pilot": 35276
+    },
+    {
+      "district": "Sardoba",
+      "pilot_area_ha": 13138.1,
+      "flood_ha": 113.0,
+      "flood_high_ha": 43.1,
+      "cropland_ha": 75.2,
+      "built_up_ha": 0.2,
+      "roads_drivable_km": 0.0,
+      "roads_all_km": 0.0,
+      "roads_main_km": 0.0,
+      "roads_local_km": 0.0,
+      "roads_track_km": 0.0,
+      "roads_other_km": 0.0,
+      "residents_weighted": 2,
+      "residents_touching": 13,
+      "residents_in_pilot": 10637
+    },
+    {
+      "district": "Xovos",
+      "pilot_area_ha": 1042.2,
+      "flood_ha": 7.6,
+      "flood_high_ha": 2.8,
+      "cropland_ha": 0.0,
+      "built_up_ha": 0.0,
+      "roads_drivable_km": 0.0,
+      "roads_all_km": 0.0,
+      "roads_main_km": 0.0,
+      "roads_local_km": 0.0,
+      "roads_track_km": 0.0,
+      "roads_other_km": 0.0,
+      "residents_weighted": 0,
+      "residents_touching": 0,
+      "residents_in_pilot": 38
+    }
+  ],
+  "districts_context": {
+    "boundaries": {
+      "source": "geoBoundaries gbOpen UZB ADM2 (OCHA ROCCA, 2020)",
+      "source_url": "https://data.humdata.org/dataset/ubbekistan-update",
+      "licence": "Creative Commons Attribution 3.0 Intergovernmental Organisations (CC BY 3.0 IGO)",
+      "note": "Humanitarian reference boundaries, simplified; the split between districts is approximate."
+    },
+    "road_groups": {
+      "main": [
+        "motorway",
+        "motorway_link",
+        "primary",
+        "primary_link",
+        "secondary",
+        "secondary_link",
+        "tertiary",
+        "tertiary_link",
+        "trunk",
+        "trunk_link"
+      ],
+      "local": [
+        "living_street",
+        "residential",
+        "road",
+        "unclassified"
+      ],
+      "track": [
+        "track"
+      ],
+      "other": "service, path, footway, other classes"
+    },
+    "note": "Split of the official figures by district (tuman). Boundaries are simplified humanitarian reference lines, so the split near a boundary is approximate; the rows add up to the official totals."
+  },
+  "population": {
+    "dataset": "GHS-POP R2023A, epoch 2020, 100 m (Schiavina et al., 2023, JRC)",
+    "licence": "CC BY 4.0 (European Commission, JRC)",
+    "note": "Modelled residential population, not people present on 5 May 2020.",
+    "residents_in_pilot_boundary": 56431,
+    "earth_engine_sum_pilot_boundary": 56662,
+    "grid_vs_native_pct": 99.6,
+    "residents_weighted": 453,
+    "residents_touching": 1508,
+    "method": "weighted = population x flooded share of each 100 m cell (lower estimate); touching = population of cells with any flood pixel (upper bound)"
+  },
   "interpretation": "Assets inside the mapped flood footprint are potentially exposed. This does not establish confirmed damage, road closure, or the presence of people."
 }

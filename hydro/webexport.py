@@ -111,7 +111,7 @@ def _records(df: pd.DataFrame) -> list[dict]:
 
 def export(web_dir: Path, pack, f, flood, flood_polys, exposed_roads, by_class, val_table, priority, info: dict,
            settlements=None, crossings=None, timeline=None, optical=None, rise_ctx=None,
-           coherence_ctx=None) -> None:
+           coherence_ctx=None, districts=None) -> None:
     web_dir = Path(web_dir)
     (web_dir / "layers").mkdir(parents=True, exist_ok=True)
     W = _Warper(pack)
@@ -177,12 +177,21 @@ def export(web_dir: Path, pack, f, flood, flood_polys, exposed_roads, by_class, 
     vectors = ["aoi", "flood", "roads_exposed", "roads_all", "priority", "validation"]
     if settlements is not None:
         _gj(settlements[["osm_id", "name", "place", "status", "isolation_confidence", "robust_to_assumptions", "reason",
+                         *(["residents_within_1km"] if "residents_within_1km" in settlements else []),
                          "geometry"]],
             web_dir / "settlements.geojson")
         _gj(crossings[["place", "osm_id", "highway", "road_name", "flooded_m", "isolation_confidence", "alone_cuts_off",
                        "crossings_for_place", "geometry"]],
             web_dir / "isolating_crossings.geojson")
         vectors += ["settlements", "isolating_crossings"]
+    if districts is not None:
+        dpath = Path(__file__).resolve().parents[1] / "data" / "districts_uzb_adm2.geojson"
+        dg = gpd.read_file(dpath).to_crs(pack.aoi.crs).clip(pack.aoi.union_all())
+        dg = dg[~dg.geometry.is_empty].rename(columns={"district": "district_source_name"})
+        dg = dg.merge(districts[0], on="district_source_name", how="left")
+        _gj(dg[["district", "flood_ha", "cropland_ha", "roads_drivable_km", "geometry"]], web_dir / "districts.geojson",
+            simplify_m=20)
+        vectors += ["districts"]
     (web_dir / "priority.geojson").unlink(missing_ok=True)
     priority.to_file(web_dir / "priority.geojson", driver="GeoJSON")
     vt = val_table.copy()
@@ -248,6 +257,13 @@ def export(web_dir: Path, pack, f, flood, flood_polys, exposed_roads, by_class, 
             "note": "Every mapped drivable route out of the pilot area crosses the flood footprint (>= 20 m of road "
                     "inside it). Indicative: OSM roads post-date 2020; says nothing about actual passability.",
         } if settlements is not None else None),
+        "districts": (_records(districts[0].drop(columns=["district_source_name"])) if districts is not None else None),
+        "districts_context": ({k: v for k, v in districts[1].items() if k not in ("_pop", "population")}
+                              | {"note": "Split of the official figures by district (tuman). Boundaries are simplified "
+                                         "humanitarian reference lines, so the split near a boundary is approximate; "
+                                         "the rows add up to the official totals."}
+                              if districts is not None else None),
+        "population": (districts[1]["population"] if districts is not None else None),
         "interpretation": "Assets inside the mapped flood footprint are potentially exposed. This does not "
                           "establish confirmed damage, road closure, or the presence of people.",
     }
@@ -314,6 +330,16 @@ def export(web_dir: Path, pack, f, flood, flood_polys, exposed_roads, by_class, 
                 "matches_event": "the co-event pair spans the breach and the 2 May peak",
                 "gaps": f"{coherence_ctx[1]['valid_pct_of_aoi']:.0f}% of the area valid; 40 m pixels; "
                         "crops decorrelate anyway, so only built-up land is mapped"}] if coherence_ctx is not None else []),
+            *([{"layer": "District boundaries", "date": "OCHA ROCCA 2020 (geoBoundaries gbOpen UZB ADM2)",
+                "id": "data/districts_uzb_adm2.geojson",
+                "matches_event": "yes (2020 edition)",
+                "gaps": "simplified humanitarian lines: the split near a boundary is approximate, totals are exact"},
+               {"layer": "Population (context)", "date": "GHS-POP R2023A, epoch 2020, 100 m",
+                "id": "JRC/GHSL/P2023A/GHS_POP/2020 (GEE)",
+                "matches_event": "yes (2020 epoch)",
+                "gaps": "modelled residential population, not people present on 5 May; "
+                        "reported as a range (weighted lower estimate, touching upper bound)"}]
+              if districts is not None and districts[1]["population"] else []),
             *([{"layer": "Optical water (context)", "date": "MODIS 2-4 May 2020; Landsat 7/8 7-8 May 2020",
                 "id": "MOD09GQ/GA 061, Landsat C2 L2 (GEE)",
                 "matches_event": "MODIS is the only image between the breach and the radar pass",
@@ -328,8 +354,17 @@ def export(web_dir: Path, pack, f, flood, flood_polys, exposed_roads, by_class, 
             "ESA WorldCover 2020 (CC BY 4.0)",
             "EC JRC / Google Global Surface Water",
             "© OpenStreetMap contributors (ODbL)",
+            *(["District boundaries: OCHA ROCCA 2020 via geoBoundaries (CC BY 3.0 IGO)",
+               "GHS-POP R2023A, European Commission JRC (CC BY 4.0)"] if districts is not None else []),
         ],
     }
+    official_path = Path(__file__).resolve().parents[1] / "data" / "reference" / "official_2020.json"
+    if official_path.exists():
+        official = json.loads(official_path.read_text())
+        official["toshqin_for_comparison"] = {"flood_ha": summary["flood_ha"], "cropland_ha": summary["cropland_ha"],
+                                              "all_roads_km": summary["all_roads_km"],
+                                              "scope": "open water on 5 May 2020, pilot boundary only"}
+        (web_dir / "official_2020.json").write_text(json.dumps(official, indent=2, ensure_ascii=False))
     for name, obj in {"meta": meta, "summary": summary, "roads_by_class": _records(rbc),
                       "method": method, "data_context": data_context}.items():
         (web_dir / f"{name}.json").write_text(json.dumps(obj, indent=2, ensure_ascii=False, default=str))

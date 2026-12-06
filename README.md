@@ -102,6 +102,36 @@ nothing about whether a road was passable — only that every mapped route cross
 Settlement points are an offline file in the repository (`data/osm_places_sardoba.geojson`, fetched
 once with `scripts/fetch_osm_places.py`); without it the priority list is computed from the pack alone.
 
+### Split by district (tuman) and modelled population (context)
+
+`outputs/district_exposure.csv` splits the official figures by district, for the district
+administrations (*hokimiyat*). The boundaries are OCHA ROCCA 2020 lines via geoBoundaries
+(`scripts/fetch_districts.py`). They are simplified, so the split near a boundary is approximate. Every
+pixel and every clipped road metre goes to exactly one district, so the rows add up to the official
+totals; `scripts/check_outputs.py` checks it.
+
+| District | Flood (ha) | of it high confidence | Cropland (ha) | Drivable roads (km, indicative) | All roads (km, indicative) | Modelled residents in flooded cells |
+|---|---:|---:|---:|---:|---:|---:|
+| Mirzaobod | 8,844.2 | 7,342.7 | 4,246.5 | 31.76 | 73.98 | 392 – 1,241 |
+| Oqoltin | 1,374.3 | 700.9 | 1,055.1 | 0.13 | 1.40 | 59 – 255 |
+| Sardoba | 113.0 | 43.1 | 75.2 | 0.00 | 0.00 | 2 – 13 |
+| Xovos | 7.6 | 2.8 | 0.0 | 0.00 | 0.00 | 0 – 0 |
+| **Total** | **10,339.1** | **8,089.5** | **5,376.8** | **31.89** | **75.39** | **453 – 1,508** |
+
+The pilot boundary lies mostly in Oqoltin (47,974 ha), but the water on 5 May sits mostly in
+Mirzaobod, downstream to the north.
+
+**Population is context, never an official figure.** GHS-POP R2023A (epoch 2020, 100 m, European
+Commission JRC; `scripts/fetch_population.py`) is a model: census totals spread over built-up
+volume. It says where people are registered to live, not who was present on 5 May. The lower value
+weights each 100 m cell by its flooded share; the upper value counts every cell that the flood
+touches. The 100 m grid is aligned with the pack grid and keeps 99.6 % of the Earth Engine total
+for the pilot boundary (56,431 of 56,662 modelled residents). `settlement_access.csv` adds
+`residents_within_1km` for each settlement.
+
+Published figures for the event, with sources, are in `data/reference/official_2020.json`
+(see "How this compares with published figures").
+
 ### Flood recession and independent reproduction (context)
 
 The pack holds one post-event image. Earth Engine lists every later Sentinel-1 pass, so we applied
@@ -365,6 +395,8 @@ image pair can recover them without also mapping brightening as water.
 | Sentinel-1 availability | 22 IW passes, 15 Mar – 15 Jun 2020 | first pass after the breach is the pack's 5 May image | **no image on 1–4 May**: the peak extent was never observable by Sentinel-1 |
 | Sentinel-1 coherence (context) | SLC pairs 11–23 Apr and 23 Apr – 5 May 2020, NASA ASF HyP3 (GAMMA), 40 m | the co-event pair spans the breach and the 2 May peak | 96.5 % of the area valid; crops decorrelate anyway, so only built-up land is mapped |
 | Optical water (context) | MODIS Terra 2–4 May; Landsat 7 7 May, Landsat 8 8 May 2020 (Earth Engine) | the only images between the breach and the radar pass (MODIS) | clouds: 26 / 21 / 9 / 27 / 55 % clear; MODIS pixels 250 m; Landsat 7 scan gaps |
+| District boundaries | OCHA ROCCA 2020 via geoBoundaries gbOpen UZB ADM2 | yes (2020 edition) | simplified lines: the split near a boundary is approximate, the totals are exact |
+| Population (context) | GHS-POP R2023A, epoch 2020, 100 m (JRC, Earth Engine) | yes (2020 epoch) | modelled residential population, not people present on 5 May; reported as a range |
 | Rainfall (context) | NASA GPM IMERG V07, pilot-boundary mean | 37.4 mm between the two images (25.3 mm before the breach, 12.1 mm after); 0.1 mm the week before | wet soil can darken radar without standing water |
 
 **Independence.** Detection uses Sentinel-1 only. Sentinel-2 (2020-04-19, 2020-05-04) is not used
@@ -402,7 +434,7 @@ python server.py --pack ../uzspace_ch1_sardoba_flood_pack      # → http://127.
 Unit tests (synthetic scenes, no data pack):
 
 ```bash
-pip install -r requirements-dev.txt && python -m pytest -q      # 29 tests, < 2 s
+pip install -r requirements-dev.txt && python -m pytest -q      # 31 tests, < 2 s
 ```
 
 They pin the behaviour that matters: new water is detected and VH sets confidence, wet soil and
@@ -411,7 +443,7 @@ five sample-check categories are exact, and the settlement-access graph handles 
 1 m snapping, short crossings and unreachable roads.
 
 `--skip-sensitivity` gives a faster re-run and reuses the saved sensitivity tables.
-`check_outputs.py` runs 42 checks: template order, 36 rows, category sums, totals consistent across
+`check_outputs.py` runs 43 checks: template order, 36 rows, category sums, totals consistent across
 files, CRS, priority schema and spacing, and forbidden wording. It exits non-zero on any failure.
 
 **Runtime** (Intel Core i5-1035G1 laptop, 8 threads, no GPU, no internet):
@@ -462,6 +494,7 @@ What-if results are labelled as such and never overwrite `outputs/`. Full schema
 | `outputs/coherence_built_up.csv`, `coherence_candidates.tif` | built-up coherence loss by distance to the flood, and the candidate mask (context, never counted) |
 | `outputs/rise_candidates.csv`, `rise_candidates.tif` | strong radar brightening next to the flood: 1 vegetation, 2 built-up (context, never counted) |
 | `outputs/settlement_access.csv`, `settlement_access_crossings.geojson` | status of each OSM settlement and the flooded crossings that isolate it |
+| `outputs/district_exposure.csv` | the official figures split by district, plus modelled residents (context); rows add up to the totals |
 | `outputs/road_exposure_osm_20200501.csv` | exposed km by class: pack roads vs OSM on the breach date |
 | `outputs/sensitivity_*.csv`, `baseline_comparison.csv`, `dev_results.csv`, `extra_metrics.csv`, `run_info.json` | evidence behind the numbers |
 | `outputs/web/` | dashboard layers (PNG + corners), GeoJSON and JSON documents |
@@ -537,15 +570,15 @@ exactly. The numbers below set the scale.
 |---|---|---|
 | **10,339 ha** | open water on 5 May, pilot boundary only, 4 days after the breach | this work |
 | 8,700 ha of sown land | Oqoltin district alone, cumulative | President of Uzbekistan, 15 May 2020 |
-| ≈ 20,000 ha of agricultural land | three Uzbek districts, cumulative "damaged" | President of Uzbekistan, 15 May 2020 |
+| ≈ 20,000 ha of agricultural land | three Uzbek districts, cumulative, official damage assessment | President of Uzbekistan, 15 May 2020 |
 | 32,381 ha (30,718 ha cropland) | same three districts, cumulative | Ministry of Emergency Situations, via CAWater-Info Yearbook 2020 |
 | > 35,000 ha, "almost 300 km²" | both countries | press; Geneva Water Hub (2020) |
 
 Our figure is a snapshot of open water inside a sub-area, during recession: MODIS analyses put the
 maximum spread on 2 May (CSSTEAP via UN-SPIDER), and water crossed into Kazakhstan by 3 May (Xie et
-al., 2022). Official totals are cumulative, cover whole districts and count "damaged" land. A third
+al., 2022). Official totals are cumulative, cover whole districts and come from an official damage assessment. A third
 to a half of them is the expected order of magnitude, and it is what we find. The same reasoning
-applies to roads (official: 828 km "damaged"; ours: 75 km inside the 5 May open-water footprint).
+applies to roads (official assessment: 828 km; ours: 75 km inside the 5 May open-water footprint).
 
 Published work on this event confirms the two blind spots we measure above. Tavus et al. (2021, 2022)
 found flooded vegetation "not separable in SAR data" alone on Sardoba and needed Sentinel-2 fusion;
@@ -587,5 +620,7 @@ terrain mask.
 Contains modified Copernicus Sentinel data [2020]. ESA WorldCover 2020 v100 (CC BY 4.0).
 EC JRC / Google Global Surface Water (Pekel et al., 2016). Road and place data © OpenStreetMap contributors (ODbL).
 Rainfall: NASA GPM IMERG V07.
+District boundaries: OCHA ROCCA 2020 via geoBoundaries (CC BY 3.0 IGO). Population: GHS-POP R2023A,
+European Commission JRC (CC BY 4.0).
 
 Code: MIT License (see [LICENSE](LICENSE)); data keep their own licenses.

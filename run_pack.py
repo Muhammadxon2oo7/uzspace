@@ -141,6 +141,23 @@ def main(argv: list[str] | None = None) -> int:
               f"({', '.join(iso['name'])})")
     t = lap("settlement_access", t)
 
+    district_table = district_ctx = None
+    root = Path(__file__).resolve().parent
+    if (root / "data/districts_uzb_adm2.geojson").exists():
+        # District split of the official figures (scripts/fetch_districts.py) and modelled population
+        # context (scripts/fetch_population.py). The district rows add up to the official totals.
+        from hydro import districts as dist
+        district_table, district_ctx = dist.by_district(pack, flood, roads, root / "data/districts_uzb_adm2.geojson",
+                                                        root / "data/population")
+        if settlements is not None and district_ctx["_pop"] is not None:
+            settlements["residents_within_1km"] = dist.settlement_residents(settlements, district_ctx["_pop"])
+        print("  districts: " + ", ".join(f"{r.district} {r.flood_ha:,.0f} ha" for r in district_table.itertuples()))
+        if district_ctx["population"]:
+            pc = district_ctx["population"]
+            print(f"  population (GHS-POP 2020, context): {pc['residents_weighted']:,}-{pc['residents_touching']:,} "
+                  f"modelled residents in flooded cells")
+    t = lap("districts", t)
+
     prio = priority.priority_locations(pack, flood, roads, crop_mask, isolating=crossings)
     t = lap("priority", t)
 
@@ -176,17 +193,21 @@ def main(argv: list[str] | None = None) -> int:
     if settlements is not None:
         cols = ["name", "place", "status", "isolation_confidence", "robust_to_assumptions", "isolated_r250m",
                 "isolated_r1000m", "isolated_all_road_classes", "reason", "road_nodes_within_500m", "osm_id"]
+        cols += ["residents_within_1km"] if "residents_within_1km" in settlements else []
         sa = settlements[cols].assign(lat=settlements.geometry.y.round(6), lon=settlements.geometry.x.round(6))
         sa.to_csv(args.out / "settlement_access.csv", index=False)
         (args.out / "settlement_access_crossings.geojson").unlink(missing_ok=True)
         crossings.to_crs(4326).to_file(args.out / "settlement_access_crossings.geojson", driver="GeoJSON")
+    if district_table is not None:
+        district_table.to_csv(args.out / "district_exposure.csv", index=False)
     t = lap("write_outputs", t)
 
     if args.web:
         from hydro import webexport
         webexport.export(args.out / "web", pack, f, flood, polys, roads, by_class, val_table, prio, info,
                          settlements=settlements, crossings=crossings, timeline=timeline,
-                         optical=optical, rise_ctx=(rise_masks, rise_stats), coherence_ctx=coherence_ctx)
+                         optical=optical, rise_ctx=(rise_masks, rise_stats), coherence_ctx=coherence_ctx,
+                         districts=(district_table, district_ctx) if district_table is not None else None)
         t = lap("web_export", t)
 
     timings["total"] = round(time.perf_counter() - t0, 2)
