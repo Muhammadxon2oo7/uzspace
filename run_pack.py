@@ -119,6 +119,15 @@ def main(argv: list[str] | None = None) -> int:
           f"built-up {rise_stats['built_up']['candidate_ha']:,.0f} ha "
           f"(x{rise_stats['vegetation']['enrichment']} vs background)")
 
+    coherence_ctx = None
+    coh_dir = Path(__file__).resolve().parent / "data" / "coherence"
+    if (coh_dir / "coherence.json").exists():
+        # Context only: Sentinel-1 SLC coherence from NASA ASF HyP3 (scripts/fetch_coherence.py).
+        from hydro import coherence as coh
+        coherence_ctx = coh.load(pack, flood, coh_dir)
+        print(f"  coherence: built-up candidates {coherence_ctx[1]['candidate_ha']:,.0f} ha "
+              f"(background {coherence_ctx[1]['built_up_far_rate_pct']} %)")
+
     settlements = crossings = None
     if args.places and args.places.exists():
         # Optional, offline: OSM settlement points saved in data/ (scripts/fetch_osm_places.py).
@@ -156,6 +165,11 @@ def main(argv: list[str] | None = None) -> int:
     pd.DataFrame([{"class": k, **v} for k, v in rise_stats.items() if isinstance(v, dict)]).assign(
         rise_db=rise_stats["rise_db"], near_m=rise_stats["near_m"], far_m=rise_stats["far_m"],
         cropland_rise_3db_pct=rise_stats["cropland_rise_3db_pct"]).to_csv(args.out / "rise_candidates.csv", index=False)
+    if coherence_ctx is not None:
+        cs = coherence_ctx[1]
+        pd.DataFrame(cs["profile"]).to_csv(args.out / "coherence_built_up.csv", index=False)
+        report.write_binary_tif(args.out / "coherence_candidates.tif", coherence_ctx[0].astype("uint8"),
+                                pack.profile, ~pack.aoi_mask)
     report.write_binary_tif(args.out / "rise_candidates.tif",
                             rise_masks["vegetation"].astype("uint8") + 2 * rise_masks["built_up"].astype("uint8"),
                             pack.profile, ~pack.aoi_mask)
@@ -172,7 +186,7 @@ def main(argv: list[str] | None = None) -> int:
         from hydro import webexport
         webexport.export(args.out / "web", pack, f, flood, polys, roads, by_class, val_table, prio, info,
                          settlements=settlements, crossings=crossings, timeline=timeline,
-                         optical=optical, rise_ctx=(rise_masks, rise_stats))
+                         optical=optical, rise_ctx=(rise_masks, rise_stats), coherence_ctx=coherence_ctx)
         t = lap("web_export", t)
 
     timings["total"] = round(time.perf_counter() - t0, 2)

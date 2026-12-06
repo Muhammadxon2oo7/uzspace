@@ -71,3 +71,32 @@ def test_optical_compares_only_inside_clear_sky(tmp_path):
     assert r.radar_flood_ha_clear == 50.0 and r.new_water_ha_clear == 50.0
     assert r.water_vs_radar == 1.0 and r.radar_seen_pct == 100.0
     assert (masks["landsat8_20200508"][:100, 50:100] == 255).all()
+
+
+def test_coherence_loss_only_on_stable_built_up_outside_the_flood(tmp_path):
+    from hydro import coherence
+    pack = _pack(wc=40)
+    pack.worldcover[200:240, 200:240] = 50            # a village next to the flood
+    pack.worldcover[500:540, 500:540] = 50            # a village far away
+    pack.profile = {"crs": "EPSG:32642"}
+    pre, post_vv, post_vh = _scene()
+    fl = detect_flood(pack, Filtered(pre, post_vv, np.full((N, N), -15.0), post_vh), PARAMS)
+    t = from_origin(0, N * 10, 40, 40)                # coherence on a 40 m grid, like HyP3
+    n = N // 4
+    ref = np.full((n, n), 80, np.uint8)
+    co = np.full((n, n), 75, np.uint8)
+    co[50:60, 50:60] = 15                              # near village (rows/cols 200-240 at 10 m) lost coherence
+    co[:25, :25] = 10                                  # the flood itself
+    co[100:110, 0:10] = 10                             # cropland lost coherence too: never a candidate
+    for name, arr in (("ref.tif", ref), ("co.tif", co)):
+        with rasterio.open(tmp_path / name, "w", driver="GTiff", width=n, height=n, count=1, dtype="uint8",
+                           crs="EPSG:32642", transform=t, nodata=255) as dst:
+            dst.write(arr, 1)
+    (tmp_path / "coherence.json").write_text(json.dumps({"pairs": [
+        {"pair": "a", "role": "reference", "file": "ref.tif"}, {"pair": "b", "role": "co_event", "file": "co.tif"}]}))
+    cand, stats = coherence.load(pack, fl, tmp_path)
+    assert cand[205:235, 205:235].all()               # the near village is flagged
+    assert not cand[500:540, 500:540].any()           # the stable far village is not
+    assert not cand[400:440, 0:40].any()              # cropland is never flagged
+    assert not (cand & fl.mask).any()                 # nothing already in the flood map
+    assert stats["built_up_far_rate_pct"] == 0.0

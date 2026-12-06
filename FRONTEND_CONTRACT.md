@@ -45,6 +45,7 @@ RGBA PNGs in Web Mercator (20 m), transparent outside data. All share `meta.imag
 | `dvv` | change post − pre VV: blue = drop, red = rise, ±8 dB | off |
 | `timeline_20200505`, `timeline_20200511`, `timeline_20200517`, `timeline_20200529` | water by the same rule on later dates (context, Earth Engine) | time slider |
 | `optical_modis_terra_20200502`, `_20200503`, `_20200504`, `optical_landsat7_20200507`, `optical_landsat8_20200508` | optical new water (cyan), grey = cloud / no data (context) | time slider, off |
+| `coherence_built_up` | built-up land whose Sentinel-1 coherence collapsed between the breach and 5 May: possible water between buildings (context, never counted) | off |
 | `rise_vegetation`, `rise_built_up` | strong radar brightening (> 7 dB) within 500 m of the flood: possible water the drop rule cannot see (context, never counted) | off |
 | `sar_pre_vv`, `sar_post_vv` | Sentinel-1 VV greyscale, −25…0 dB | before/after slider |
 
@@ -99,6 +100,11 @@ cards, e.g. *"On 2020 OSM: 39.4 km drivable · 45.5 km all (network then 419 km 
 `optical` (list or `null`): `[{date, sensor, resolution_m, clear_pct_of_aoi, new_water_ha_clear,
 radar_flood_ha_clear, water_vs_radar, radar_seen_pct, source, note}]` — one row per `optical_*` layer.
 Label *"context — optical, only inside clear sky"*; rows whose `note` starts with *too cloudy* should be greyed out.
+
+`coherence` (object or `null`): `{stable_min, lost_max, pixel_m, pairs[], candidate_ha, candidate_within_500m_ha,
+built_up_dry_ha, built_up_in_flood_loss_pct, built_up_far_rate_pct, background_ha, cropland_far_rate_pct,
+flood_map_loss_pct, profile: [{from_m, to_m, built_up_ha, median_reference, median_co_event, loss_pct}],
+valid_pct_of_aoi, note}` — `profile` is a ready-made bar chart: coherence loss falls with distance from the flood.
 
 `rise_candidates` (object or `null`): `{rise_db, near_m, far_m, min_patch_ha, vegetation: {candidate_ha,
 rate_near_pct, rate_far_pct, enrichment, background_share_pct}, built_up: {…}, cropland_rise_3db_pct, note}`.

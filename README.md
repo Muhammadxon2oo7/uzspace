@@ -32,6 +32,7 @@ user-drawn areas, what-if thresholds, downloads). Both show the files in `output
 | Water by the same rule on 17 / 29 May | 3,021 ha / 1,417 ha | context — see *Flood recession* |
 | Independent optical check, Landsat 8 on 8 May (55 % of the area cloud-free) | 1.01 × the radar water; 75 % of radar flood pixels still wet | context — see *What the radar rule cannot see* |
 | Possible water under crops / between buildings (strong radar brightening) | 322 ha / 7 ha candidates | context, never counted |
+| Built-up land whose radar **coherence** collapsed (Sentinel-1 SLC, NASA HyP3) | 437 ha candidates (≈ 33 ha expected by chance) | context, never counted — see *What the radar rule cannot see* |
 | Permanent-water pixels counted as new flood | **0 ha** | 584 ha of reservoir drawdown excluded |
 
 **Sample check — 36 validation points:**
@@ -158,15 +159,41 @@ thresholds come from this near/far contrast, not from the sample points. None of
 sample points is in the layer (VAL-04 rose by 5 dB, below the strong-rise level), so the layer does
 not improve the sample check and we do not claim it does.
 
-**3. Roads mapped after 2020 → date-matched OSM** (see *Road data vs event date*).
+**3. Water between buildings → Sentinel-1 SLC coherence** (`scripts/fetch_coherence.py`, `hydro/coherence.py`).
+This is the one place where SLC adds something GRD cannot. Coherence measures whether the radar phase
+of a pixel stays the same between two passes. Buildings keep it high; water standing between them
+destroys it, even when the image stays bright (Chini et al. 2019). We ordered two interferometric
+pairs from NASA ASF HyP3 (GAMMA, 40 m), both on relative orbit 151 like the pack:
 
-**4. What remains open.**
-* *Water between buildings.* The proper tool is the drop of interferometric **coherence** between
-  pre-event and post-event pairs of Sentinel-1 **SLC** images. Water hides the stable building signal
-  even when the image does not darken. SLC is not in Earth Engine and needs a separate processing
-  chain (e.g. ASF HyP3 coherence products), so it is our next step, not part of this submission. This
-  is also the one place where SLC would add something GRD cannot.
-* *Official road network of 2020.* Not public; OSM on 2020-05-01 is the best date-matched source we found.
+| Pair | Dates | Role |
+|---|---|---|
+| reference | 11 → 23 April 2020 | both before the breach: what "stable" looks like |
+| co-event | 23 April → 5 May 2020 | spans the breach and the 2 May peak |
+
+Built-up land (WorldCover 50) outside the flood map, by distance to the mapped flood:
+
+| Distance to the flood | Built-up area | Median coherence, reference → co-event | Share that lost coherence (≥ 0.5 → < 0.3) |
+|---|---:|---|---:|
+| 0–100 m | 180 ha | 0.76 → **0.26** | 58 % |
+| 100–300 m | 286 ha | 0.80 → 0.32 | 43 % |
+| 300–1,000 m | 662 ha | 0.83 → 0.48 | 28 % |
+| 1–3 km | 510 ha | 0.83 → 0.73 | 8 % |
+| > 3 km | 555 ha | 0.82 → **0.77** | **1.5 %** |
+
+Far from the flood, buildings stay coherent; next to it, coherence collapses, and the effect fades
+smoothly with distance far beyond the 40 m pixel. Inside the flood map, 76 % of built-up pixels lost
+coherence too. We map **437 ha** of candidates (283 ha within 500 m of the flood); the far-away rate
+predicts about 33 ha by chance. Because the co-event pair spans 1–5 May, this also records water that
+had drained before the 5 May image.
+
+Cropland is not mapped this way: crops, irrigation and 37 mm of rain decorrelate fields anyway
+(12.5 % of cropland more than 3 km from the flood lost coherence). Diagnostic only, on the sample:
+three of the four missed points lose coherence (VAL-07 0.90 → 0.26, VAL-13 0.73 → 0.14, VAL-06
+0.98 → 0.35), but so do two dry cropland points (VAL-25, VAL-26), which is why the layer is limited to
+built-up land. Nothing here changes an official number.
+
+**4. Roads mapped after 2020 → date-matched OSM** (see *Road data vs event date*). The official 2020
+road network is not public; OSM on 2020-05-01 is the best date-matched source we found.
 
 ### Road data vs event date
 
@@ -317,7 +344,7 @@ image pair can recover them without also mapping brightening as water.
 | Wet soil after rain / irrigation | 37 mm of rain fell between the images; wet soil darkens radar → possible false positives. The −15 dB open-water level rejects most of it (none on the sample) |
 | Smooth surfaces (runways, asphalt, bare fields) | dark before and after → excluded by the change term |
 | Radar shadow / layover | negligible: the Syrdarya plain is flat |
-| Built-up areas | double-bounce hides water between buildings → built-up exposure is a lower bound; SLC coherence is the next step |
+| Built-up areas | double-bounce hides water between buildings → built-up exposure is a lower bound; SLC coherence maps 437 ha of candidates (context) |
 | OSM roads are current, not 2020 | road totals are **indicative** |
 | 10 m WorldCover classes | cropland edges ± 1 pixel |
 
@@ -336,6 +363,7 @@ image pair can recover them without also mapping brightening as water.
 | Settlements | OpenStreetMap `place` nodes (current), pilot boundary + 5 km | no (current OSM) | points, not outlines; 52 places, 27 inside the boundary |
 | Validation reference | Sentinel-2 L2A 2020-04-19 / 2020-05-04 | 1 day before the radar pass | labels not expert-verified |
 | Sentinel-1 availability | 22 IW passes, 15 Mar – 15 Jun 2020 | first pass after the breach is the pack's 5 May image | **no image on 1–4 May**: the peak extent was never observable by Sentinel-1 |
+| Sentinel-1 coherence (context) | SLC pairs 11–23 Apr and 23 Apr – 5 May 2020, NASA ASF HyP3 (GAMMA), 40 m | the co-event pair spans the breach and the 2 May peak | 96.5 % of the area valid; crops decorrelate anyway, so only built-up land is mapped |
 | Optical water (context) | MODIS Terra 2–4 May; Landsat 7 7 May, Landsat 8 8 May 2020 (Earth Engine) | the only images between the breach and the radar pass (MODIS) | clouds: 26 / 21 / 9 / 27 / 55 % clear; MODIS pixels 250 m; Landsat 7 scan gaps |
 | Rainfall (context) | NASA GPM IMERG V07, pilot-boundary mean | 37.4 mm between the two images (25.3 mm before the breach, 12.1 mm after); 0.1 mm the week before | wet soil can darken radar without standing water |
 
@@ -374,7 +402,7 @@ python server.py --pack ../uzspace_ch1_sardoba_flood_pack      # → http://127.
 Unit tests (synthetic scenes, no data pack):
 
 ```bash
-pip install -r requirements-dev.txt && python -m pytest -q      # 28 tests, < 2 s
+pip install -r requirements-dev.txt && python -m pytest -q      # 29 tests, < 2 s
 ```
 
 They pin the behaviour that matters: new water is detected and VH sets confidence, wet soil and
@@ -431,6 +459,7 @@ What-if results are labelled as such and never overwrite `outputs/`. Full schema
 | `outputs/otsu_crosscheck.csv` | the rule with scene-derived (Otsu) thresholds, as a cross-check |
 | `outputs/flood_timeline.csv` | water by the same rule on 5, 11, 17 and 29 May (context, Earth Engine) |
 | `outputs/optical_context.csv` | MODIS (2–4 May) and Landsat (7–8 May) water vs the radar map, inside clear sky (context) |
+| `outputs/coherence_built_up.csv`, `coherence_candidates.tif` | built-up coherence loss by distance to the flood, and the candidate mask (context, never counted) |
 | `outputs/rise_candidates.csv`, `rise_candidates.tif` | strong radar brightening next to the flood: 1 vegetation, 2 built-up (context, never counted) |
 | `outputs/settlement_access.csv`, `settlement_access_crossings.geojson` | status of each OSM settlement and the flooded crossings that isolate it |
 | `outputs/road_exposure_osm_20200501.csv` | exposed km by class: pack roads vs OSM on the breach date |
@@ -455,6 +484,7 @@ hydro/
   timeline.py     flood recession from later Sentinel-1 passes (context)
   optical.py      MODIS / Landsat water vs the radar map (context)
   rise.py         strong backscatter rise next to the flood: possible hidden water (context)
+  coherence.py    Sentinel-1 SLC coherence loss on built-up land (context)
   report.py       template CSVs, GeoPackages, GeoTIFFs, run_info
   webexport.py    dashboard layers
   live.py         in-memory engine for the live API
@@ -467,6 +497,7 @@ scripts/fetch_osm_places.py     OSM settlement points (run once, online)
 scripts/fetch_event_context.py  Sentinel-1 pass list + GPM rainfall via Earth Engine (run once, online)
 scripts/fetch_flood_timeline.py same rule on later Sentinel-1 passes via Earth Engine (run once, online)
 scripts/fetch_optical_context.py MODIS and Landsat water maps around the event via Earth Engine (run once, online)
+scripts/fetch_coherence.py      Sentinel-1 SLC coherence from NASA ASF HyP3 (run once, online, free Earthdata account)
 tests/          unit tests on synthetic scenes (pytest)
 ```
 

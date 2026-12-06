@@ -33,6 +33,7 @@ COLORS = {
     "rise_built_up": (123, 31, 162),
     "optical_water": (0, 172, 193),
     "optical_cloud": (158, 158, 158),
+    "coherence_built_up": (255, 87, 34),
     CONF_HIGH: (0, 200, 83),
     CONF_MEDIUM: (255, 193, 7),
     CONF_UNCERTAIN: (229, 57, 53),
@@ -109,7 +110,8 @@ def _records(df: pd.DataFrame) -> list[dict]:
 
 
 def export(web_dir: Path, pack, f, flood, flood_polys, exposed_roads, by_class, val_table, priority, info: dict,
-           settlements=None, crossings=None, timeline=None, optical=None, rise_ctx=None) -> None:
+           settlements=None, crossings=None, timeline=None, optical=None, rise_ctx=None,
+           coherence_ctx=None) -> None:
     web_dir = Path(web_dir)
     (web_dir / "layers").mkdir(parents=True, exist_ok=True)
     W = _Warper(pack)
@@ -156,6 +158,11 @@ def export(web_dir: Path, pack, f, flood, flood_polys, exposed_roads, by_class, 
                 _solid(W.warp(rise_ctx[0][cls].astype("uint8"), True).astype(bool), COLORS[f"rise_{cls}"], 230),
                 f"Context: strong backscatter rise (> {rise_ctx[1]['rise_db']:.0f} dB) within {rise_ctx[1]['near_m']:.0f} m "
                 f"of the flood, {cls.replace('_', '-')} — possible water the drop rule cannot see; never counted")
+    if coherence_ctx is not None:
+        layers["coherence_built_up"] = (
+            _solid(W.warp(coherence_ctx[0].astype("uint8"), True).astype(bool), COLORS["coherence_built_up"], 235),
+            "Context: built-up land whose radar coherence collapsed between the breach and 5 May "
+            "(Sentinel-1 SLC, NASA HyP3) — possible water between buildings; never counted")
     for name, (rgba, _) in layers.items():
         _write_png(web_dir / "layers" / f"{name}.png", rgba)
 
@@ -225,6 +232,10 @@ def export(web_dir: Path, pack, f, flood, flood_polys, exposed_roads, by_class, 
                                if "osm_20200501_all_km" in info["extra"] else None),
         "timeline": (_records(timeline[0]) if timeline is not None else None),
         "optical": (_records(optical[0]) if optical is not None else None),
+        "coherence": ({**coherence_ctx[1], "note": "Built-up land that was stable (coherence >= 0.5, 11-23 April) "
+                       "and lost it (< 0.3, 23 April - 5 May): possible water between buildings, including water "
+                       "that drained before 5 May. Candidates only, never added to any total."}
+                      if coherence_ctx is not None else None),
         "rise_candidates": ({**rise_ctx[1], "note": "Possible water under crops or between buildings (double bounce): "
                              "the radar brightens instead of darkening. Candidates only, never added to any total; "
                              "background_share_pct is the share that crop growth alone would explain."}
@@ -298,6 +309,11 @@ def export(web_dir: Path, pack, f, flood, flood_polys, exposed_roads, by_class, 
             {"layer": "Validation reference", "date": "Sentinel-2 L2A 2020-04-19 / 2020-05-04", "id": "validation_points.csv",
              "matches_event": "1 day before the SAR pass", "gaps": "post scene 88.7 % clear in AOI; labels not expert-verified"},
             *extra_rows,
+            *([{"layer": "Sentinel-1 coherence (context)", "date": "SLC pairs 11-23 Apr and 23 Apr - 5 May 2020",
+                "id": "NASA ASF HyP3 INSAR_GAMMA, 40 m",
+                "matches_event": "the co-event pair spans the breach and the 2 May peak",
+                "gaps": f"{coherence_ctx[1]['valid_pct_of_aoi']:.0f}% of the area valid; 40 m pixels; "
+                        "crops decorrelate anyway, so only built-up land is mapped"}] if coherence_ctx is not None else []),
             *([{"layer": "Optical water (context)", "date": "MODIS 2-4 May 2020; Landsat 7/8 7-8 May 2020",
                 "id": "MOD09GQ/GA 061, Landsat C2 L2 (GEE)",
                 "matches_event": "MODIS is the only image between the breach and the radar pass",

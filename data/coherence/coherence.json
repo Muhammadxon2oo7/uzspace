@@ -1,0 +1,22 @@
+{
+  "source": "NASA ASF HyP3 INSAR_GAMMA (GAMMA software), Sentinel-1A SLC, relative orbit 151",
+  "values": "coherence x 100 (0-100), 255 = no data; pack CRS, native 40 m grid",
+  "pairs": [
+    {
+      "pair": "20200411_20200423",
+      "role": "reference",
+      "file": "coherence_20200411_20200423.tif",
+      "source": "S1AA_20200411T012954_20200423T012954_VVP012_INT40_G_ueF_E594",
+      "looks": "10x2",
+      "pixel_m": 40
+    },
+    {
+      "pair": "20200423_20200505",
+      "role": "co_event",
+      "file": "coherence_20200423_20200505.tif",
+      "source": "S1AA_20200423T012954_20200505T012955_VVP012_INT40_G_ueF_A28F",
+      "looks": "10x2",
+      "pixel_m": 40
+    }
+  ]
+}
